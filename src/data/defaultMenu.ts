@@ -1328,7 +1328,7 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'باكيت بطاطس فريش',
     description: 'بطاطس فارم فريتس مقلية مقرمشة مع خلطة توابل المطعم الخاصة',
     prices: [
-      { label: 'وسط', price: 35 },
+      { label: 'وسط', price: 30 },
       { label: 'كبير', price: 40 }
     ]
   },

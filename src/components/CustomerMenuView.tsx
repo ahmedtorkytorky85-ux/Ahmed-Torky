@@ -127,7 +127,9 @@ export const CustomerMenuView: React.FC<CustomerMenuViewProps> = ({
     const catItems = getCatItems(category.id);
     if (catItems.length === 0) return null;
 
-    const hasMultipleSizes = Boolean(category.sizeLabels && category.sizeLabels.length > 1);
+    const isSides = category.id === 'sides';
+    const effectiveSizeLabels = isSides ? ['وسط', 'كبير'] : category.sizeLabels;
+    const hasMultipleSizes = Boolean(effectiveSizeLabels && effectiveSizeLabels.length > 1);
     const badgeImg = getCategoryBadgeImage(category.id);
     const isCrepesSplit = category.id === 'crepes' && hasMultipleSizes;
 
@@ -158,13 +160,13 @@ export const CustomerMenuView: React.FC<CustomerMenuViewProps> = ({
         {/* Section Body — Light Ice Sky Blue */}
         <div className="p-2 sm:p-2.5 flex-1 flex flex-col bg-[#f0f9ff]">
           {/* Size Header Row */}
-          {hasMultipleSizes && category.sizeLabels ? (
+          {hasMultipleSizes && effectiveSizeLabels ? (
             <div className="flex items-center justify-between py-1.5 px-2.5 border-b-2 border-[#0284c7]/70 mb-2 bg-[#bae6fd] rounded-lg text-[#01223d] font-black shadow-2xs">
               <span className="text-right text-[#01223d] font-black text-[15.5px] sm:text-[16px] font-['Cairo']">
                 الصنف
               </span>
               <div className="flex items-center gap-1.5 text-center shrink-0">
-                {category.sizeLabels.map((lbl, idx) => (
+                {effectiveSizeLabels.map((lbl, idx) => (
                   <React.Fragment key={idx}>
                     {idx > 0 && isCrepesSplit && (
                       <span className="w-[2px] h-4 bg-[#025b96]/80 rounded-full mx-0.5 shrink-0" />
@@ -239,8 +241,8 @@ export const CustomerMenuView: React.FC<CustomerMenuViewProps> = ({
 
                   {/* Left Side: Aligned Price Columns */}
                   <div className="flex items-center gap-1.5 shrink-0 font-['Cairo'] tabular-nums">
-                    {hasMultipleSizes && category.sizeLabels ? (
-                      category.sizeLabels.map((sizeLabel, sIdx) => {
+                    {!isSides && hasMultipleSizes && effectiveSizeLabels ? (
+                      effectiveSizeLabels.map((sizeLabel, sIdx) => {
                         const dividerEl =
                           sIdx > 0 && isCrepesSplit ? (
                             <span className="w-[2px] h-6 bg-sky-500/70 rounded-full mx-0.5 shrink-0" />
@@ -289,7 +291,6 @@ export const CustomerMenuView: React.FC<CustomerMenuViewProps> = ({
                     ) : (
                       item.prices.map((p, pIdx) => {
                         const isJustAdded = lastAddedItem === `${item.id}-${p.label}`;
-                        const isSidesMulti = item.categoryId === 'sides' && item.prices.length > 1;
                         const hasMeaningfulLabel =
                           item.categoryId !== 'crepes' &&
                           item.categoryId !== 'sweet-crepes' &&
@@ -316,8 +317,8 @@ export const CustomerMenuView: React.FC<CustomerMenuViewProps> = ({
                             type="button"
                             onClick={() => handleAdd(item, p.label, p.price)}
                             className={`${
-                              isSidesMulti ? 'px-2 min-w-[54px]' : 'min-w-[56px] px-2.5'
-                            } h-9 text-center font-black font-['Cairo'] tabular-nums text-[17.5px] sm:text-[18.5px] rounded-lg cursor-pointer transition-all active:scale-95 flex items-center justify-center gap-0.5 border-2 group/btn ${
+                              isSides ? 'w-[48px] sm:w-[52px]' : 'min-w-[56px] px-2.5'
+                            } h-9 text-center font-black font-['Cairo'] tabular-nums text-[17.5px] sm:text-[18.5px] rounded-lg cursor-pointer transition-all active:scale-95 flex items-center justify-center border-2 group/btn ${
                               isJustAdded
                                 ? 'bg-[#15803d] border-[#166534] text-white shadow-sm'
                                 : 'bg-white border-sky-400/80 text-[#01223d] hover:bg-[#025b96] hover:border-[#ffe600] hover:text-white shadow-2xs'
@@ -328,11 +329,6 @@ export const CustomerMenuView: React.FC<CustomerMenuViewProps> = ({
                                 : `إضافة ${item.name} بسعر ${p.price} ج.م`
                             }
                           >
-                            {isSidesMulti && (
-                              <span className="text-[11px] font-black font-['Cairo'] text-[#025b96] group-hover/btn:text-white">
-                                {p.label === 'صغير' ? 'ص:' : p.label === 'وسط' ? 'و:' : 'ك:'}
-                              </span>
-                            )}
                             <span>{p.price}</span>
                           </button>
                         );

@@ -119,6 +119,20 @@ export default function App() {
             prices: [{ ...item.prices[0], label: 'السعر' }]
           };
         }
+        if (
+          item.id === 'sd-1' &&
+          item.prices.length === 2 &&
+          ((item.prices[0]?.price === 35 && item.prices[1]?.price === 40) ||
+            (item.prices[0]?.price === 30 && item.prices[1]?.price === 35))
+        ) {
+          return {
+            ...item,
+            prices: [
+              { ...item.prices[0], price: 30 },
+              { ...item.prices[1], price: 40 }
+            ]
+          };
+        }
         return item;
       });
     } catch {
