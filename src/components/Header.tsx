@@ -17,7 +17,8 @@ import {
   MessageCircle,
   Palette,
   LayoutGrid,
-  List
+  List,
+  Lock
 } from 'lucide-react';
 
 export type MenuTheme = 'dark' | 'italian' | 'light';
@@ -40,6 +41,7 @@ interface HeaderProps {
   onToggleCardLayout: () => void;
   isCustomerMode?: boolean;
   onToggleCustomerMode?: () => void;
+  onLockAdmin?: () => void;
   onOpenShareModal?: () => void;
 }
 
@@ -61,6 +63,7 @@ export const Header: React.FC<HeaderProps> = ({
   onToggleCardLayout,
   isCustomerMode = false,
   onToggleCustomerMode,
+  onLockAdmin,
   onOpenShareModal
 }) => {
   const isLightTheme = currentTheme === 'light';
@@ -155,7 +158,7 @@ export const Header: React.FC<HeaderProps> = ({
               ))}
               
               <a
-                href={`https://wa.me/${restaurant.whatsappNumber}`}
+                href={`https://wa.me/${restaurant.whatsappNumber.replace(/[^0-9]/g, '')}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold py-1.5 px-3.5 rounded-xl flex items-center gap-1.5 shadow-md shadow-emerald-600/30 transition-transform active:scale-95"
@@ -343,6 +346,18 @@ export const Header: React.FC<HeaderProps> = ({
                 >
                   <span>👁️</span>
                   <span>عرض منيو الزبائن (السماوي)</span>
+                </button>
+              )}
+
+              {/* Lock Admin Session Button */}
+              {!isCustomerMode && onLockAdmin && (
+                <button
+                  onClick={onLockAdmin}
+                  className="bg-slate-800 hover:bg-red-900/80 text-amber-300 hover:text-white border border-amber-500/40 font-black text-xs px-3 py-1.5 rounded-xl flex items-center gap-1.5 shadow-sm transition-colors cursor-pointer"
+                  title="قفل لوحة الإدارة فوراً"
+                >
+                  <Lock size={13} />
+                  <span>قفل الإدارة</span>
                 </button>
               )}
 

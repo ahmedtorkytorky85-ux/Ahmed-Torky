@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { RestaurantInfo } from '../types/menu';
+import { openSafeExternalUrl } from '../utils/security';
 import { 
   X, 
   Copy, 
@@ -79,7 +80,7 @@ export const ShareMenuModal: React.FC<ShareMenuModalProps> = ({
 
   const handleShareWhatsApp = () => {
     const encoded = encodeURIComponent(shareText);
-    window.open(`https://wa.me/?text=${encoded}`, '_blank');
+    openSafeExternalUrl(`https://wa.me/?text=${encoded}`);
   };
 
   return (

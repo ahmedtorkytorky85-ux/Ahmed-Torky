@@ -863,90 +863,111 @@ export const PrintMenuView: React.FC<PrintMenuViewProps> = ({
     }
   };
 
-  // Standalone 2-Page Vector Print (Front Page 1 + Back Page 2)
+  // Standalone 2-Page Vector Print (Front Page 1 + Back Page 2) using safe DOM cloning
   const handleStandalonePrint = () => {
     const frontNode = frontRef.current;
     const backNode = backRef.current;
     if (!frontNode && !backNode) return;
 
-    try {
-      let pagesHtml = '';
-      if (frontNode) {
-        const cloneF = frontNode.cloneNode(true) as HTMLElement;
-        cloneF.style.transform = 'none';
-        cloneF.style.margin = '0 auto';
-        pagesHtml += `<div class="print-page">${cloneF.outerHTML}</div>`;
-      }
-      if (backNode) {
-        const cloneB = backNode.cloneNode(true) as HTMLElement;
-        cloneB.style.transform = 'none';
-        cloneB.style.margin = '0 auto';
-        pagesHtml += `<div class="print-page">${cloneB.outerHTML}</div>`;
-      }
+    const sanitizeClonedNode = (root: HTMLElement) => {
+      root.querySelectorAll('script, iframe, object, embed').forEach((el) => el.remove());
+      root.querySelectorAll('*').forEach((el) => {
+        Array.from(el.attributes).forEach((attr) => {
+          if (attr.name.toLowerCase().startsWith('on')) {
+            el.removeAttribute(attr.name);
+          }
+        });
+      });
+    };
 
+    try {
       const printWindow = window.open('', '_blank', 'width=1400,height=1100');
       if (!printWindow) {
         window.print();
         return;
       }
+      printWindow.opener = null;
 
-      printWindow.document.open();
-      printWindow.document.write(`
-        <!DOCTYPE html>
-        <html lang="ar" dir="rtl">
-        <head>
-          <meta charset="UTF-8">
-          <title>طباعة منيو بيتزا سلسبيل - وش وظهر</title>
-          <link rel="preconnect" href="https://fonts.googleapis.com">
-          <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-          <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet">
-          <script src="https://cdn.tailwindcss.com"></script>
-          <style>
-            * { box-sizing: border-box; }
-            body {
-              margin: 0;
-              padding: 4mm;
-              background: #fff;
-              font-family: 'Cairo', sans-serif;
-              -webkit-print-color-adjust: exact !important;
-              print-color-adjust: exact !important;
-            }
-            @page {
-              size: ${isSquare ? '210mm 210mm' : '297mm 210mm'};
-              margin: 3mm;
-            }
-            .print-page {
-              page-break-after: always;
-              break-after: page;
-              margin-bottom: 12mm;
-            }
-            .print-page:last-child {
-              page-break-after: auto;
-              break-after: auto;
-              margin-bottom: 0;
-            }
-            .printable-flyer-page {
-              width: 100% !important;
-              max-width: 100% !important;
-              margin: 0 auto !important;
-              box-shadow: none !important;
-              transform: none !important;
-            }
-          </style>
-        </head>
-        <body>
-          ${pagesHtml}
-          <script>
-            document.fonts.ready.then(() => {
-              setTimeout(() => {
-                window.print();
-              }, 450);
-            });
-          </script>
-        </body>
-        </html>
-      `);
-      printWindow.document.close();
+      const doc = printWindow.document;
+      doc.open();
+      doc.close();
+      doc.documentElement.lang = 'ar';
+      doc.documentElement.dir = 'rtl';
+
+      const head = doc.head;
+      const metaCharset = doc.createElement('meta');
+      metaCharset.setAttribute('charset', 'UTF-8');
+      head.appendChild(metaCharset);
+
+      const titleEl = doc.createElement('title');
+      titleEl.textContent = 'طباعة منيو بيتزا سلسبيل - وش وظهر';
+      head.appendChild(titleEl);
+
+      // Copy existing app stylesheets and compiled Tailwind styles safely without external runtime scripts
+      document.querySelectorAll('link[rel="stylesheet"], style').forEach((styleNode) => {
+        head.appendChild(doc.importNode(styleNode, true));
+      });
+
+      const printStyle = doc.createElement('style');
+      printStyle.textContent = `
+        * { box-sizing: border-box; }
+        body {
+          margin: 0;
+          padding: 4mm;
+          background: #fff;
+          font-family: 'Cairo', sans-serif;
+          -webkit-print-color-adjust: exact !important;
+          print-color-adjust: exact !important;
+        }
+        @page {
+          size: ${isSquare ? '210mm 210mm' : '297mm 210mm'};
+          margin: 3mm;
+        }
+        .print-page {
+          page-break-after: always;
+          break-after: page;
+          margin-bottom: 12mm;
+        }
+        .print-page:last-child {
+          page-break-after: auto;
+          break-after: auto;
+          margin-bottom: 0;
+        }
+        .printable-flyer-page {
+          width: 100% !important;
+          max-width: 100% !important;
+          margin: 0 auto !important;
+          box-shadow: none !important;
+          transform: none !important;
+        }
+      `;
+      head.appendChild(printStyle);
+
+      const body = doc.body;
+      [frontNode, backNode].forEach((node) => {
+        if (!node) return;
+        const pageDiv = doc.createElement('div');
+        pageDiv.className = 'print-page';
+        const cloned = doc.importNode(node, true) as HTMLElement;
+        cloned.style.transform = 'none';
+        cloned.style.margin = '0 auto';
+        sanitizeClonedNode(cloned);
+        pageDiv.appendChild(cloned);
+        body.appendChild(pageDiv);
+      });
+
+      const triggerPrint = () => {
+        setTimeout(() => {
+          printWindow.focus();
+          printWindow.print();
+        }, 450);
+      };
+
+      if (doc.fonts?.ready) {
+        doc.fonts.ready.then(triggerPrint).catch(triggerPrint);
+      } else {
+        triggerPrint();
+      }
     } catch (e) {
       console.warn('Popup print fallback:', e);
       window.print();

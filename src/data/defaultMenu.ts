@@ -1124,7 +1124,7 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'سندوتش برجر بيض جبنه',
     description: 'ميكس السوبر: برجر لحم + بيض مقلي + جبنة شيدر سايحة',
     prices: [
-      { label: 'فينو', price: 40 }
+      { label: 'فينو', price: 35 }
     ]
   },
   {
@@ -1133,7 +1133,7 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'سندوتش بيض بالبسطرمة',
     description: 'بيض بلدي مخفوق ومقلي مع قطع البسطرمة البلدي بالزبدة',
     prices: [
-      { label: 'فينو', price: 40 }
+      { label: 'فينو', price: 30 }
     ]
   },
   {
@@ -1142,7 +1142,7 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'سندوتش فاهيتا فراخ',
     description: 'فاهيتا دجاج مع فلفل ألوان وبصل وصوص مكسيكي',
     prices: [
-      { label: 'فينو', price: 40 },
+      { label: 'فينو', price: 35 },
       { label: 'سوري', price: 65 }
     ]
   },

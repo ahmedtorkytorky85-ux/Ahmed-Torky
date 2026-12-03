@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { MenuItem, MenuCategory, PriceVariant } from '../types/menu';
-import { X, Plus, Trash2, Check, Sparkles } from 'lucide-react';
+import { sanitizePrice, sanitizeText } from '../utils/security';
+import { X, Plus, Trash2, Check } from 'lucide-react';
 
 interface EditItemModalProps {
   isOpen: boolean;
@@ -93,14 +94,22 @@ export const EditItemModal: React.FC<EditItemModalProps> = ({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim()) return;
+    const safeName = sanitizeText(name, 100);
+    if (!safeName) return;
+
+    const safePrices = prices
+      .map((p) => ({
+        label: sanitizeText(p.label, 30) || 'السعر',
+        price: sanitizePrice(p.price)
+      }))
+      .slice(0, 6);
 
     const savedItem: MenuItem = {
       id: item?.id || `custom-${Date.now()}`,
-      name: name.trim(),
+      name: safeName,
       categoryId,
-      description: description.trim(),
-      prices,
+      description: sanitizeText(description, 280),
+      prices: safePrices.length > 0 ? safePrices : [{ label: 'السعر', price: 0 }],
       tags
     };
 

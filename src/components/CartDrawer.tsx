@@ -2,6 +2,12 @@ import React, { useState } from 'react';
 import { CartItem, RestaurantInfo } from '../types/menu';
 import { X, Plus, Minus, Trash2, ShoppingBag, Send, Phone, Wallet, Copy, Check } from 'lucide-react';
 import confetti from 'canvas-confetti';
+import {
+  sanitizeText,
+  sanitizePhone,
+  sanitizeWhatsappDigits,
+  openSafeExternalUrl
+} from '../utils/security';
 
 interface CartDrawerProps {
   isOpen: boolean;
@@ -53,29 +59,38 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
       // ignore
     }
 
+    // Sanitize user-entered fields and verify restaurant WhatsApp target before building message
+    const safeName = sanitizeText(customerName, 80);
+    const safePhone = sanitizePhone(customerPhone, 20);
+    const safeAddress = sanitizeText(customerAddress, 180);
+    const safeNotes = sanitizeText(notes, 200);
+    const cleanNumber = sanitizeWhatsappDigits(restaurant.whatsappNumber);
+    if (!cleanNumber) return;
+
     // Format Arabic WhatsApp message
-    let message = `*طلب جديد من منيو ${restaurant.name}* 🍕\n\n`;
-    if (customerName) message += `👤 *اسم العميل:* ${customerName}\n`;
-    if (customerPhone) message += `📱 *رقم الهاتف:* ${customerPhone}\n`;
-    if (customerAddress) message += `📍 *عنوان التوصيل:* ${customerAddress}\n\n`;
+    let message = `*طلب جديد من منيو ${sanitizeText(restaurant.name, 80)}* 🍕\n\n`;
+    if (safeName) message += `👤 *اسم العميل:* ${safeName}\n`;
+    if (safePhone) message += `📱 *رقم الهاتف:* ${safePhone}\n`;
+    if (safeAddress) message += `📍 *عنوان التوصيل:* ${safeAddress}\n\n`;
 
     message += `📋 *تفاصيل الطلب:*\n`;
     message += `------------------------\n`;
     cart.forEach((item, index) => {
-      message += item.variantLabel
-        ? `${index + 1}. *${item.name}* (${item.variantLabel})\n`
-        : `${index + 1}. *${item.name}*\n`;
+      const safeItemName = sanitizeText(item.name, 100);
+      const safeVariant = sanitizeText(item.variantLabel, 30);
+      message += safeVariant
+        ? `${index + 1}. *${safeItemName}* (${safeVariant})\n`
+        : `${index + 1}. *${safeItemName}*\n`;
       message += `   العدد: ${item.quantity} × ${item.price} ج.م = ${item.quantity * item.price} ج.م\n`;
     });
     message += `------------------------\n`;
     message += `💰 *الإجمالي النهائي:* ${totalAmount} جنيه مصري\n`;
-    if (notes) message += `📝 *ملاحظات خاصة:* ${notes}\n`;
+    if (safeNotes) message += `📝 *ملاحظات خاصة:* ${safeNotes}\n`;
     message += `\nشكراً لكم ونتمنى لكم وجبة شهية! ✨`;
 
     const encoded = encodeURIComponent(message);
-    const cleanNumber = restaurant.whatsappNumber.replace(/[^0-9]/g, '');
     const url = `https://wa.me/${cleanNumber}?text=${encoded}`;
-    window.open(url, '_blank');
+    openSafeExternalUrl(url);
   };
 
   return (
@@ -217,6 +232,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 <div className="grid grid-cols-2 gap-2">
                   <input
                     type="text"
+                    maxLength={80}
                     placeholder="اسم العميل"
                     value={customerName}
                     onChange={(e) => setCustomerName(e.target.value)}
@@ -225,6 +241,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                   <input
                     type="tel"
                     dir="ltr"
+                    maxLength={20}
                     placeholder="رقم الهاتف للتواصل"
                     value={customerPhone}
                     onChange={(e) => setCustomerPhone(e.target.value)}
@@ -234,6 +251,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
                 <input
                   type="text"
+                  maxLength={180}
                   placeholder="عنوان التوصيل بالتفصيل (إيتاي البارود - الشارع - رقم العمارة)"
                   value={customerAddress}
                   onChange={(e) => setCustomerAddress(e.target.value)}
@@ -242,6 +260,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
                 <input
                   type="text"
+                  maxLength={200}
                   placeholder="ملاحظات الطلب (بدون بصل، شطة زيادة، إلخ...)"
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}

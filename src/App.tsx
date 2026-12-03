@@ -16,7 +16,16 @@ import { CompareOldMenuView } from './components/CompareOldMenuView';
 import { CartDrawer } from './components/CartDrawer';
 import { ShareMenuModal } from './components/ShareMenuModal';
 import { CustomerMenuView } from './components/CustomerMenuView';
-import { Plus, Sparkles, Phone, FileText } from 'lucide-react';
+import { AdminAuthGate } from './components/AdminAuthGate';
+import {
+  safeJsonParse,
+  validateRestaurantInfo,
+  validateMenuCategories,
+  validateMenuItems,
+  reconcileCartWithMenu,
+  sanitizePrice
+} from './utils/security';
+import { Plus, Sparkles } from 'lucide-react';
 
 const STORAGE_KEY_ITEMS = 'salsabeel_menu_items_v23_basterma_cono_cheddar';
 const STORAGE_KEY_CATEGORIES = 'salsabeel_menu_categories_v23_basterma_cono_cheddar';
@@ -37,127 +46,121 @@ export default function App() {
 
   // Persistent restaurant data
   const [restaurant, setRestaurant] = useState<RestaurantInfo>(() => {
-    const saved = localStorage.getItem(STORAGE_KEY_RESTAURANT);
-    if (!saved) return DEFAULT_RESTAURANT_INFO;
-    try {
-      const parsed: RestaurantInfo = JSON.parse(saved);
-      if (parsed.name.includes('مطعم') || parsed.name.includes('فطاطري')) {
-        parsed.name = 'بيتزا سلسبيل';
-      }
-      return parsed;
-    } catch {
-      return DEFAULT_RESTAURANT_INFO;
+    const parsed = safeJsonParse<unknown>(localStorage.getItem(STORAGE_KEY_RESTAURANT));
+    if (!parsed) return DEFAULT_RESTAURANT_INFO;
+    const validated = validateRestaurantInfo(parsed, DEFAULT_RESTAURANT_INFO);
+    if (validated.name.includes('مطعم') || validated.name.includes('فطاطري')) {
+      validated.name = 'بيتزا سلسبيل';
     }
+    return validated;
   });
 
   const [categories, setCategories] = useState<MenuCategory[]>(() => {
-    const saved = localStorage.getItem(STORAGE_KEY_CATEGORIES);
-    if (!saved) return DEFAULT_CATEGORIES;
-    try {
-      const parsed: MenuCategory[] = JSON.parse(saved);
-      const existingCatIds = new Set(parsed.map((c) => c.id));
-      const missingCats = DEFAULT_CATEGORIES.filter((d) => !existingCatIds.has(d.id));
-      const mergedCats = [...parsed, ...missingCats];
-      return mergedCats.map((cat) => {
-        if (cat.id === 'hawawshi') {
-          return { ...cat, name: 'حواوشي إيطالي', sizeLabels: ['ساده', 'موتزاريلا'] };
-        }
-        if (cat.id === 'calzone') {
-          return { ...cat, name: 'كالزوني إيطالي', sizeLabels: ['السعر'] };
-        }
-        if (cat.id === 'crepes') {
-          return { ...cat, name: 'كريب | كونو', sizeLabels: ['كريب', 'كونو'] };
-        }
-        if (cat.id === 'sweet-crepes' || cat.id === 'juices') {
-          return { ...cat, sizeLabels: ['السعر'] };
-        }
-        return cat;
-      });
-    } catch {
-      return DEFAULT_CATEGORIES;
-    }
+    const parsedRaw = safeJsonParse<unknown>(localStorage.getItem(STORAGE_KEY_CATEGORIES));
+    const parsed = validateMenuCategories(parsedRaw);
+    if (!parsed) return DEFAULT_CATEGORIES;
+    const existingCatIds = new Set(parsed.map((c) => c.id));
+    const missingCats = DEFAULT_CATEGORIES.filter((d) => !existingCatIds.has(d.id));
+    const mergedCats = [...parsed, ...missingCats];
+    return mergedCats.map((cat) => {
+      if (cat.id === 'hawawshi') {
+        return { ...cat, name: 'حواوشي إيطالي', sizeLabels: ['ساده', 'موتزاريلا'] };
+      }
+      if (cat.id === 'calzone') {
+        return { ...cat, name: 'كالزوني إيطالي', sizeLabels: ['السعر'] };
+      }
+      if (cat.id === 'crepes') {
+        return { ...cat, name: 'كريب | كونو', sizeLabels: ['كريب', 'كونو'] };
+      }
+      if (cat.id === 'sweet-crepes' || cat.id === 'juices') {
+        return { ...cat, sizeLabels: ['السعر'] };
+      }
+      return cat;
+    });
   });
 
   const [items, setItems] = useState<MenuItem[]>(() => {
-    const saved = localStorage.getItem(STORAGE_KEY_ITEMS);
-    if (!saved) return DEFAULT_MENU_ITEMS;
-    try {
-      const parsed: MenuItem[] = JSON.parse(saved);
-      const savedHawawshi = parsed.filter((i) => i.categoryId === 'hawawshi');
-      const needsHawawshiReset =
-        savedHawawshi.length !== 6 || savedHawawshi.some((i) => i.prices.length !== 2);
+    const parsedRaw = safeJsonParse<unknown>(localStorage.getItem(STORAGE_KEY_ITEMS));
+    const parsed = validateMenuItems(parsedRaw);
+    if (!parsed) return DEFAULT_MENU_ITEMS;
+    const savedHawawshi = parsed.filter((i) => i.categoryId === 'hawawshi');
+    const needsHawawshiReset =
+      savedHawawshi.length !== 6 || savedHawawshi.some((i) => i.prices.length !== 2);
 
-      const savedJuices = parsed.filter((i) => i.categoryId === 'juices');
-      const needsJuicesReset =
-        savedJuices.length !== 22 ||
-        savedJuices.some((i) => ['j-15', 'j-16', 'j-25', 'j-26', 'j-27'].includes(i.id)) ||
-        savedJuices.every((i) => (i.prices[0]?.price || 0) === 0);
+    const savedJuices = parsed.filter((i) => i.categoryId === 'juices');
+    const needsJuicesReset =
+      savedJuices.length !== 22 ||
+      savedJuices.some((i) => ['j-15', 'j-16', 'j-25', 'j-26', 'j-27'].includes(i.id)) ||
+      savedJuices.every((i) => (i.prices[0]?.price || 0) === 0);
 
-      const baseItems = parsed.filter((i) => {
-        if (i.id === 'cz-1' || i.name.trim() === 'كالزوني مارجريتا') return false;
-        if (needsHawawshiReset && i.categoryId === 'hawawshi') return false;
-        if (needsJuicesReset && i.categoryId === 'juices') return false;
-        return true;
-      });
+    const baseItems = parsed.filter((i) => {
+      if (i.id === 'cz-1' || i.name.trim() === 'كالزوني مارجريتا') return false;
+      if (needsHawawshiReset && i.categoryId === 'hawawshi') return false;
+      if (needsJuicesReset && i.categoryId === 'juices') return false;
+      return true;
+    });
 
-      const existingIds = new Set(baseItems.map((i) => i.id));
-      const missingDefaults = DEFAULT_MENU_ITEMS.filter((d) => !existingIds.has(d.id));
-      const merged = [...baseItems, ...missingDefaults];
+    const existingIds = new Set(baseItems.map((i) => i.id));
+    const missingDefaults = DEFAULT_MENU_ITEMS.filter((d) => !existingIds.has(d.id));
+    const merged = [...baseItems, ...missingDefaults];
 
-      // Ensure s-14 (سندوتش برجر بيض جبنه) is strictly Fino only (40 LE)
-      // and single-size crepes do not show "كبير"
-      return merged.map(item => {
-        if (item.id === 's-14' || item.name.includes('برجر بيض جبنه')) {
-          return {
-            ...item,
-            prices: [{ label: 'فينو', price: 40 }]
-          };
-        }
-        if (item.categoryId === 'sweet-crepes' && item.prices.length === 1) {
-          return {
-            ...item,
-            prices: [{ ...item.prices[0], label: 'السعر' }]
-          };
-        }
-        if (
-          item.id === 'sd-1' &&
-          item.prices.length === 2 &&
-          ((item.prices[0]?.price === 35 && item.prices[1]?.price === 40) ||
-            (item.prices[0]?.price === 30 && item.prices[1]?.price === 35))
-        ) {
-          return {
-            ...item,
-            prices: [
-              { ...item.prices[0], price: 30 },
-              { ...item.prices[1], price: 40 }
-            ]
-          };
-        }
-        return item;
-      });
-    } catch {
-      return DEFAULT_MENU_ITEMS;
-    }
+    // Ensure s-14 (سندوتش برجر بيض جبنه) is strictly Fino only (35 LE),
+    // s-15 (بيض بالبسطرمة) reflects 30 LE, s-16 (فاهيتا فراخ فينو) reflects 35 LE,
+    // single-size crepes do not show "كبير", and sd-1 reflects 30/40
+    return merged.map((item) => {
+      if (item.id === 's-14' || item.name.includes('برجر بيض جبنه')) {
+        return {
+          ...item,
+          prices: [{ label: 'فينو', price: 35 }]
+        };
+      }
+      if (
+        (item.id === 's-15' || item.name.includes('بيض بالبسطرمة')) &&
+        item.prices.length === 1 &&
+        item.prices[0]?.price === 40
+      ) {
+        return {
+          ...item,
+          prices: [{ label: 'فينو', price: 30 }]
+        };
+      }
+      if (
+        (item.id === 's-16' || item.name === 'سندوتش فاهيتا فراخ') &&
+        item.prices[0]?.label === 'فينو' &&
+        item.prices[0]?.price === 40
+      ) {
+        return {
+          ...item,
+          prices: item.prices.map((p, idx) => (idx === 0 ? { ...p, price: 35 } : p))
+        };
+      }
+      if (item.categoryId === 'sweet-crepes' && item.prices.length === 1) {
+        return {
+          ...item,
+          prices: [{ ...item.prices[0], label: 'السعر' }]
+        };
+      }
+      if (
+        item.id === 'sd-1' &&
+        item.prices.length === 2 &&
+        ((item.prices[0]?.price === 35 && item.prices[1]?.price === 40) ||
+          (item.prices[0]?.price === 30 && item.prices[1]?.price === 35))
+      ) {
+        return {
+          ...item,
+          prices: [
+            { ...item.prices[0], price: 30 },
+            { ...item.prices[1], price: 40 }
+          ]
+        };
+      }
+      return item;
+    });
   });
 
   const [cart, setCart] = useState<CartItem[]>(() => {
-    const saved = localStorage.getItem(STORAGE_KEY_CART);
-    if (!saved) return [];
-    try {
-      const parsed: CartItem[] = JSON.parse(saved);
-      return parsed.map((c) => {
-        const isSingleFixed =
-          c.itemId.startsWith('scr-') ||
-          c.itemId.startsWith('cz-') ||
-          c.itemId.startsWith('j-');
-        if (isSingleFixed || c.variantLabel === 'السعر' || c.variantLabel === 'عادي') {
-          return { ...c, variantLabel: '' };
-        }
-        return c;
-      });
-    } catch {
-      return [];
-    }
+    const parsedRaw = safeJsonParse<unknown>(localStorage.getItem(STORAGE_KEY_CART));
+    return reconcileCartWithMenu(parsedRaw, items);
   });
 
   // UI state
@@ -165,7 +168,10 @@ export default function App() {
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
   const [isEditMode, setIsEditMode] = useState<boolean>(false);
-  
+
+  // Admin auth state strictly in memory (never persisted as an editable flag in storage)
+  const [isAdminAuthenticated, setIsAdminAuthenticated] = useState<boolean>(false);
+
   // Default to Customer Menu view (Light Sky Blue), unless URL explicitly includes ?admin=1 or #admin
   const [isCustomerMode, setIsCustomerMode] = useState<boolean>(() => {
     if (typeof window !== 'undefined') {
@@ -262,8 +268,9 @@ export default function App() {
     });
   }, [items, activeCategory, selectedTag, searchQuery]);
 
-  // Handlers for updating menu
+  // Handlers for updating menu (clamped to valid numeric price range)
   const handleUpdatePrice = (itemId: string, variantIndex: number, newPrice: number) => {
+    const safePrice = sanitizePrice(newPrice);
     setItems((prev) =>
       prev.map((item) => {
         if (item.id !== itemId) return item;
@@ -271,13 +278,13 @@ export default function App() {
         if (nextPrices[variantIndex]) {
           nextPrices[variantIndex] = {
             ...nextPrices[variantIndex],
-            price: newPrice
+            price: safePrice
           };
         }
         return { ...item, prices: nextPrices };
       })
     );
-    showToast(`تم تحديث السعر بنجاح: ${newPrice} ج.م`);
+    showToast(`تم تحديث السعر بنجاح: ${safePrice} ج.م`);
   };
 
   const handleSaveItem = (savedItem: MenuItem) => {
@@ -362,32 +369,40 @@ export default function App() {
     showToast('تم استيراد نسخة المنيو بنجاح!');
   };
 
-  // Cart operations
-  const handleAddToCart = (item: MenuItem, variantLabel: string, price: number) => {
+  // Cart operations — verify price strictly against official catalog items
+  const handleAddToCart = (item: MenuItem, variantLabel: string, fallbackPrice: number) => {
+    const officialItem = items.find((i) => i.id === item.id) || item;
+    const matchedVariant =
+      officialItem.prices.find((p) => p.label.trim() === variantLabel.trim()) ||
+      officialItem.prices[0];
+    const verifiedPrice = sanitizePrice(matchedVariant ? matchedVariant.price : fallbackPrice);
+    if (verifiedPrice <= 0) return;
+
     const omitSizeLabel =
-      item.categoryId === 'sweet-crepes' ||
-      item.categoryId === 'calzone' ||
+      officialItem.categoryId === 'sweet-crepes' ||
+      officialItem.categoryId === 'calzone' ||
+      officialItem.categoryId === 'juices' ||
       !variantLabel.trim() ||
       variantLabel === 'السعر' ||
       variantLabel === 'عادي';
     const cleanVariantLabel = omitSizeLabel ? '' : variantLabel;
-    const cartId = `${item.id}-${cleanVariantLabel || 'single'}`;
+    const cartId = `${officialItem.id}-${cleanVariantLabel || 'single'}`;
 
     setCart((prev) => {
       const existing = prev.find((c) => c.cartId === cartId);
       if (existing) {
         return prev.map((c) =>
-          c.cartId === cartId ? { ...c, quantity: c.quantity + 1 } : c
+          c.cartId === cartId ? { ...c, quantity: Math.min(99, c.quantity + 1), price: verifiedPrice } : c
         );
       } else {
         return [
           ...prev,
           {
             cartId,
-            itemId: item.id,
-            name: item.name,
+            itemId: officialItem.id,
+            name: officialItem.name,
             variantLabel: cleanVariantLabel,
-            price,
+            price: verifiedPrice,
             quantity: 1
           }
         ];
@@ -396,8 +411,8 @@ export default function App() {
 
     showToast(
       cleanVariantLabel
-        ? `تم إضافة "${item.name} (${cleanVariantLabel})" إلى السلة! 🛒`
-        : `تم إضافة "${item.name}" إلى السلة! 🛒`
+        ? `تم إضافة "${officialItem.name} (${cleanVariantLabel})" إلى السلة! 🛒`
+        : `تم إضافة "${officialItem.name}" إلى السلة! 🛒`
     );
   };
 
@@ -480,7 +495,25 @@ export default function App() {
     );
   }
 
-  // 2. ADMIN & MANAGEMENT MODE: Full Dashboard with edit buttons, theme chooser, bulk pricing, adding items
+  // 2. ADMIN GATE: Require passcode verification in memory before exposing Management UI
+  if (!isAdminAuthenticated) {
+    return (
+      <AdminAuthGate
+        restaurantName={restaurant.name}
+        onAuthenticated={() => {
+          setIsAdminAuthenticated(true);
+          showToast('تم فتح لوحة الإدارة بنجاح 🔒');
+        }}
+        onBackToCustomerMenu={() => {
+          setIsEditMode(false);
+          setIsCustomerMode(true);
+          window.history.replaceState(null, '', '/menu-salsabeel');
+        }}
+      />
+    );
+  }
+
+  // 3. ADMIN & MANAGEMENT MODE: Full Dashboard with edit buttons, theme chooser, bulk pricing, adding items
   return (
     <div className={`min-h-screen flex flex-col font-['Cairo',sans-serif] selection:bg-amber-500 selection:text-slate-950 transition-colors duration-300 ${themePageClasses}`} dir="rtl">
       
@@ -523,6 +556,13 @@ export default function App() {
         onToggleCustomerMode={() => {
           setIsCustomerMode(true);
           showToast('تم العودة إلى منيو الزبائن الأزرق السماوي 🛒');
+        }}
+        onLockAdmin={() => {
+          setIsEditMode(false);
+          setIsAdminAuthenticated(false);
+          setIsCustomerMode(true);
+          window.history.replaceState(null, '', '/menu-salsabeel');
+          showToast('تم قفل لوحة الإدارة بنجاح 🔒');
         }}
         onOpenShareModal={() => setIsShareModalOpen(true)}
       />

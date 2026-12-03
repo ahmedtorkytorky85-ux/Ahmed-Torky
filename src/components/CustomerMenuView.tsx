@@ -647,7 +647,7 @@ export const CustomerMenuView: React.FC<CustomerMenuViewProps> = ({
 
           <div className="flex items-center gap-2 shrink-0">
             <a
-              href={`https://wa.me/${restaurant.whatsappNumber}`}
+              href={`https://wa.me/${restaurant.whatsappNumber.replace(/[^0-9]/g, '')}`}
               target="_blank"
               rel="noopener noreferrer"
               className="hidden sm:flex py-2 px-3 rounded-lg bg-[#15803d] hover:bg-[#166534] text-white font-black text-xs items-center gap-1.5 whitespace-nowrap"
