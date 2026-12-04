@@ -104,12 +104,27 @@ export default function App() {
     const missingDefaults = DEFAULT_MENU_ITEMS.filter((d) => !existingIds.has(d.id));
     const merged = [...baseItems, ...missingDefaults];
 
-    // Ensure single-size sweet crepes do not show "كبير"
+    // Ensure single-size sweet crepes do not show "كبير" and sd-1 reflects 25/35
     return merged.map((item) => {
       if (item.categoryId === 'sweet-crepes' && item.prices.length === 1) {
         return {
           ...item,
           prices: [{ ...item.prices[0], label: 'السعر' }]
+        };
+      }
+      if (
+        item.id === 'sd-1' &&
+        item.prices.length === 2 &&
+        ((item.prices[0]?.price === 30 && item.prices[1]?.price === 40) ||
+          (item.prices[0]?.price === 35 && item.prices[1]?.price === 40) ||
+          (item.prices[0]?.price === 30 && item.prices[1]?.price === 35))
+      ) {
+        return {
+          ...item,
+          prices: [
+            { ...item.prices[0], price: 25 },
+            { ...item.prices[1], price: 35 }
+          ]
         };
       }
       return item;
