@@ -1092,8 +1092,8 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'سندوتش شاورمة فراخ',
     description: 'شاورما دجاج متبلة على السيخ مع تومية وخيار مخلل',
     prices: [
-      { label: 'فينو', price: 30 },
-      { label: 'سوري', price: 60 }
+      { label: 'فينو', price: 25 },
+      { label: 'سوري', price: 55 }
     ],
     tags: ['popular']
   },
@@ -1103,8 +1103,8 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'سندوتش شيش طاووق',
     description: 'شيش طاووق فراخ مشوي ومتبل مع فلفل ألوان وتومية',
     prices: [
-      { label: 'فينو', price: 30 },
-      { label: 'سوري', price: 60 }
+      { label: 'فينو', price: 25 },
+      { label: 'سوري', price: 55 }
     ]
   },
   {
@@ -1113,8 +1113,8 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'سندوتش زنجر',
     description: 'صدر دجاج زنجر حار ومقرمش جداً مع صوص مايونيز وخس وشيدر',
     prices: [
-      { label: 'فينو', price: 30 },
-      { label: 'سوري', price: 60 }
+      { label: 'فينو', price: 25 },
+      { label: 'سوري', price: 55 }
     ],
     tags: ['spicy', 'popular']
   },
@@ -1142,8 +1142,8 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'سندوتش فاهيتا فراخ',
     description: 'فاهيتا دجاج مع فلفل ألوان وبصل وصوص مكسيكي',
     prices: [
-      { label: 'فينو', price: 30 },
-      { label: 'سوري', price: 60 }
+      { label: 'فينو', price: 25 },
+      { label: 'سوري', price: 55 }
     ]
   },
 
