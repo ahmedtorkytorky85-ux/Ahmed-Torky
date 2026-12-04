@@ -27,7 +27,7 @@ import {
 } from './utils/security';
 import { Plus, Sparkles } from 'lucide-react';
 
-const STORAGE_KEY_ITEMS = 'salsabeel_menu_items_v23_basterma_cono_cheddar';
+const STORAGE_KEY_ITEMS = 'salsabeel_menu_items_v24_discount_prices';
 const STORAGE_KEY_CATEGORIES = 'salsabeel_menu_categories_v23_basterma_cono_cheddar';
 const STORAGE_KEY_RESTAURANT = 'salsabeel_restaurant_info_v20_exact_user_menu';
 const STORAGE_KEY_CART = 'salsabeel_cart_v20';
@@ -104,54 +104,12 @@ export default function App() {
     const missingDefaults = DEFAULT_MENU_ITEMS.filter((d) => !existingIds.has(d.id));
     const merged = [...baseItems, ...missingDefaults];
 
-    // Ensure s-14 (سندوتش برجر بيض جبنه) is strictly Fino only (35 LE),
-    // s-15 (بيض بالبسطرمة) reflects 30 LE, s-16 (فاهيتا فراخ فينو) reflects 35 LE,
-    // single-size crepes do not show "كبير", and sd-1 reflects 30/40
+    // Ensure single-size sweet crepes do not show "كبير"
     return merged.map((item) => {
-      if (item.id === 's-14' || item.name.includes('برجر بيض جبنه')) {
-        return {
-          ...item,
-          prices: [{ label: 'فينو', price: 35 }]
-        };
-      }
-      if (
-        (item.id === 's-15' || item.name.includes('بيض بالبسطرمة')) &&
-        item.prices.length === 1 &&
-        item.prices[0]?.price === 40
-      ) {
-        return {
-          ...item,
-          prices: [{ label: 'فينو', price: 30 }]
-        };
-      }
-      if (
-        (item.id === 's-16' || item.name === 'سندوتش فاهيتا فراخ') &&
-        item.prices[0]?.label === 'فينو' &&
-        item.prices[0]?.price === 40
-      ) {
-        return {
-          ...item,
-          prices: item.prices.map((p, idx) => (idx === 0 ? { ...p, price: 35 } : p))
-        };
-      }
       if (item.categoryId === 'sweet-crepes' && item.prices.length === 1) {
         return {
           ...item,
           prices: [{ ...item.prices[0], label: 'السعر' }]
-        };
-      }
-      if (
-        item.id === 'sd-1' &&
-        item.prices.length === 2 &&
-        ((item.prices[0]?.price === 35 && item.prices[1]?.price === 40) ||
-          (item.prices[0]?.price === 30 && item.prices[1]?.price === 35))
-      ) {
-        return {
-          ...item,
-          prices: [
-            { ...item.prices[0], price: 30 },
-            { ...item.prices[1], price: 40 }
-          ]
         };
       }
       return item;

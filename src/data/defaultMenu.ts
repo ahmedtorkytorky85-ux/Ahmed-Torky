@@ -98,9 +98,9 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'بيتزا مارجريتا',
     description: 'صلصة طماطم إيطالية متبلة، جبنة موتزاريلا، ريحان وزيت زيتون بكر',
     prices: [
-      { label: 'صغير', price: 85 },
-      { label: 'وسط', price: 105 },
-      { label: 'كبير', price: 135 }
+      { label: 'صغير', price: 75 },
+      { label: 'وسط', price: 95 },
+      { label: 'كبير', price: 125 }
     ],
     tags: ['popular']
   },
@@ -110,9 +110,9 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'بيتزا مشكل جبن',
     description: 'مزيج فاخر من الموتزاريلا، الرومي المعتق، الشيدر، والكيري اللذيذة',
     prices: [
-      { label: 'صغير', price: 90 },
-      { label: 'وسط', price: 115 },
-      { label: 'كبير', price: 155 }
+      { label: 'صغير', price: 80 },
+      { label: 'وسط', price: 105 },
+      { label: 'كبير', price: 145 }
     ],
     tags: ['popular']
   },
@@ -122,9 +122,9 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'بيتزا سجق',
     description: 'قطع سجق بلدي شرقي متبل بخلطة التوابل السرية، فلفل، زيتون وموتزاريلا',
     prices: [
-      { label: 'صغير', price: 95 },
-      { label: 'وسط', price: 115 },
-      { label: 'كبير', price: 155 }
+      { label: 'صغير', price: 85 },
+      { label: 'وسط', price: 105 },
+      { label: 'كبير', price: 145 }
     ]
   },
   {
@@ -133,9 +133,9 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'بيتزا مفروم',
     description: 'لحم مفروم بلدي معصج مع بصل وطماطم، بهارات شرقية وموتزاريلا',
     prices: [
-      { label: 'صغير', price: 95 },
-      { label: 'وسط', price: 115 },
-      { label: 'كبير', price: 155 }
+      { label: 'صغير', price: 85 },
+      { label: 'وسط', price: 105 },
+      { label: 'كبير', price: 145 }
     ]
   },
   {
@@ -144,9 +144,9 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'بيتزا سوسيس',
     description: 'شرائح هوت دوج وسوسيس ممتازة، فلفل أخضر، زيتون أسود وموتزاريلا',
     prices: [
-      { label: 'صغير', price: 95 },
-      { label: 'وسط', price: 115 },
-      { label: 'كبير', price: 155 }
+      { label: 'صغير', price: 85 },
+      { label: 'وسط', price: 105 },
+      { label: 'كبير', price: 145 }
     ]
   },
   {
@@ -155,9 +155,9 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'بيتزا بسطرمة',
     description: 'قطع بسطرمة بلدي فاخرة مع طماطم وفلفل رومي وجبنة موتزاريلا غنية',
     prices: [
-      { label: 'صغير', price: 100 },
-      { label: 'وسط', price: 120 },
-      { label: 'كبير', price: 170 }
+      { label: 'صغير', price: 90 },
+      { label: 'وسط', price: 110 },
+      { label: 'كبير', price: 160 }
     ],
     tags: ['popular']
   },
@@ -167,9 +167,9 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'بيتزا مشكل لحوم',
     description: 'تشكيلة ملوكية من السجق، المفروم، البسطرمة، والسوسيس مع صلصة البيتزا',
     prices: [
-      { label: 'صغير', price: 95 },
-      { label: 'وسط', price: 115 },
-      { label: 'كبير', price: 165 }
+      { label: 'صغير', price: 85 },
+      { label: 'وسط', price: 105 },
+      { label: 'كبير', price: 155 }
     ],
     tags: ['popular']
   },
@@ -179,9 +179,9 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'بيتزا مشروم',
     description: 'فطر مشروم طازج مع شرائح الزيتون والفلفل وصلصة البيتزا الغنية',
     prices: [
-      { label: 'صغير', price: 90 },
-      { label: 'وسط', price: 115 },
-      { label: 'كبير', price: 155 }
+      { label: 'صغير', price: 80 },
+      { label: 'وسط', price: 105 },
+      { label: 'كبير', price: 145 }
     ]
   },
   {
@@ -190,9 +190,9 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'بيتزا تونة قطع',
     description: 'تونة قطع عالية الجودة مع البصل المفروم والليمون والفلفل والموتزاريلا',
     prices: [
-      { label: 'صغير', price: 100 },
-      { label: 'وسط', price: 120 },
-      { label: 'كبير', price: 170 }
+      { label: 'صغير', price: 90 },
+      { label: 'وسط', price: 110 },
+      { label: 'كبير', price: 160 }
     ]
   },
   {
@@ -225,9 +225,9 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'بيتزا فراخ',
     description: 'صدور فراخ متبلة مشوية مع صوص البيتزا الإيطالي والفلفل والموتزاريلا',
     prices: [
-      { label: 'صغير', price: 100 },
-      { label: 'وسط', price: 120 },
-      { label: 'كبير', price: 170 }
+      { label: 'صغير', price: 90 },
+      { label: 'وسط', price: 110 },
+      { label: 'كبير', price: 160 }
     ]
   },
   {
@@ -236,9 +236,9 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'بيتزا تشيكن فاهيتا',
     description: 'شاورما فاهيتا فراخ متبلة على الطريقة المكسيكية مع بصل وفلفل ألوان',
     prices: [
-      { label: 'صغير', price: 95 },
-      { label: 'وسط', price: 115 },
-      { label: 'كبير', price: 165 }
+      { label: 'صغير', price: 85 },
+      { label: 'وسط', price: 105 },
+      { label: 'كبير', price: 155 }
     ],
     tags: ['spicy']
   },
@@ -248,9 +248,9 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'بيتزا سوبر سوبريم',
     description: 'سجق، لحم مفروم، مشروم، فلفل رومي، زيتون أسود وموتزاريلا إيطالية مضاعفة',
     prices: [
-      { label: 'صغير', price: 100 },
-      { label: 'وسط', price: 120 },
-      { label: 'كبير', price: 170 }
+      { label: 'صغير', price: 90 },
+      { label: 'وسط', price: 110 },
+      { label: 'كبير', price: 160 }
     ],
     tags: ['popular']
   },
@@ -260,9 +260,9 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'بيتزا ميكس فراخ',
     description: 'فراخ مشوية + استربس كرانشي + شاورما فراخ مع موتزاريلا وصوص رانش',
     prices: [
-      { label: 'صغير', price: 110 },
-      { label: 'وسط', price: 130 },
-      { label: 'كبير', price: 190 }
+      { label: 'صغير', price: 100 },
+      { label: 'وسط', price: 120 },
+      { label: 'كبير', price: 180 }
     ],
     tags: ['popular']
   },
@@ -272,9 +272,9 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'بيتزا سلسبيل',
     description: 'سبيشال المطعم: ميكس لحوم ودجاج مع خضروات وجبنة موتزاريلا مضاعفة',
     prices: [
-      { label: 'صغير', price: 110 },
-      { label: 'وسط', price: 130 },
-      { label: 'كبير', price: 190 }
+      { label: 'صغير', price: 100 },
+      { label: 'وسط', price: 120 },
+      { label: 'كبير', price: 180 }
     ],
     tags: ['special', 'popular']
   },
@@ -284,9 +284,9 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'بيتزا مشكل جبن + نص بسطرمه',
     description: 'نصف بيتزا مشكل جبن غنية ونصف بيتزا بسطرمة بلدي مع جبنة موتزاريلا',
     prices: [
-      { label: 'صغير', price: 95 },
-      { label: 'وسط', price: 115 },
-      { label: 'كبير', price: 160 }
+      { label: 'صغير', price: 85 },
+      { label: 'وسط', price: 105 },
+      { label: 'كبير', price: 150 }
     ],
     tags: ['popular', 'combo', 'special']
   },
@@ -296,9 +296,9 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'بيتزا نص مشكل لحوم + نص مشكل جبن',
     description: 'نصف بيتزا مشكل لحوم بلدي ونصف بيتزا مشكل جبن فاخرة مع جبنة موتزاريلا',
     prices: [
-      { label: 'صغير', price: 95 },
-      { label: 'وسط', price: 115 },
-      { label: 'كبير', price: 160 }
+      { label: 'صغير', price: 85 },
+      { label: 'وسط', price: 105 },
+      { label: 'كبير', price: 150 }
     ],
     tags: ['popular', 'combo', 'special']
   },
@@ -308,9 +308,9 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'بيتزا نص بسطرمه + نص فراخ',
     description: 'نصف بيتزا قطع بسطرمة بلدي ونصف بيتزا صدور فراخ متبلة مع جبنة موتزاريلا',
     prices: [
-      { label: 'صغير', price: 100 },
-      { label: 'وسط', price: 120 },
-      { label: 'كبير', price: 170 }
+      { label: 'صغير', price: 90 },
+      { label: 'وسط', price: 110 },
+      { label: 'كبير', price: 160 }
     ],
     tags: ['popular', 'combo', 'special']
   },
@@ -320,9 +320,9 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'حشو أطراف',
     description: 'إضافة حشو أطراف عجينة البيتزا بالجبنة الموتزاريلا أو الكيري السايحة',
     prices: [
-      { label: 'صغير', price: 35 },
-      { label: 'وسط', price: 45 },
-      { label: 'كبير', price: 55 }
+      { label: 'صغير', price: 25 },
+      { label: 'وسط', price: 35 },
+      { label: 'كبير', price: 45 }
     ]
   },
 
@@ -333,9 +333,9 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'فطيره بسطرمه',
     description: 'بسطرمة بلدي منتقاة بعناية مع جبنة رومي معتقة وموتزاريلا وطماطم',
     prices: [
-      { label: 'وسط', price: 145 },
-      { label: 'كبير', price: 225 },
-      { label: 'صاروخ', price: 110 }
+      { label: 'وسط', price: 130 },
+      { label: 'كبير', price: 210 },
+      { label: 'صاروخ', price: 95 }
     ],
     tags: ['popular']
   },
@@ -345,9 +345,9 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'فطيره سجق',
     description: 'سجق بلدي شرقي متبل مع جبنة رومي وموتزاريلا وخضروات طازجة',
     prices: [
-      { label: 'وسط', price: 135 },
-      { label: 'كبير', price: 195 },
-      { label: 'صاروخ', price: 105 }
+      { label: 'وسط', price: 120 },
+      { label: 'كبير', price: 180 },
+      { label: 'صاروخ', price: 90 }
     ]
   },
   {
@@ -356,9 +356,9 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'فطيره صيامي',
     description: 'فطير نباتي خفيف بالخضار المشكل والزيتون والمشروم بدون أي مشتقات حيوانية',
     prices: [
-      { label: 'وسط', price: 135 },
-      { label: 'كبير', price: 195 },
-      { label: 'صاروخ', price: 90 }
+      { label: 'وسط', price: 120 },
+      { label: 'كبير', price: 180 },
+      { label: 'صاروخ', price: 75 }
     ],
     tags: ['vegan']
   },
@@ -368,9 +368,9 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'فطيرة جبنة رومي',
     description: 'فطير بلدي مورق بحشو الجبنة الرومي المصرية الأصيلة مع الطماطم والفلفل والزيتون',
     prices: [
-      { label: 'وسط', price: 125 },
-      { label: 'كبير', price: 175 },
-      { label: 'صاروخ', price: 85 }
+      { label: 'وسط', price: 110 },
+      { label: 'كبير', price: 160 },
+      { label: 'صاروخ', price: 70 }
     ]
   },
   {
@@ -379,9 +379,9 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'فطيرة مشكل جبن',
     description: 'رومي، شيدر، موتزاريلا، كيري مع خلطة الخضار اللذيذة والسمسم وحبة البركة',
     prices: [
-      { label: 'وسط', price: 135 },
-      { label: 'كبير', price: 185 },
-      { label: 'صاروخ', price: 105 }
+      { label: 'وسط', price: 120 },
+      { label: 'كبير', price: 170 },
+      { label: 'صاروخ', price: 90 }
     ],
     tags: ['popular']
   },
@@ -391,9 +391,9 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'فطيرة سجق كيري',
     description: 'سجق بلدي شرقي مع ميكس جبنة كيري كريمية غنية وموتزاريلا وفلفل ألوان',
     prices: [
-      { label: 'وسط', price: 155 },
-      { label: 'كبير', price: 215 },
-      { label: 'صاروخ', price: 125 }
+      { label: 'وسط', price: 140 },
+      { label: 'كبير', price: 200 },
+      { label: 'صاروخ', price: 110 }
     ],
     tags: ['popular', 'special']
   },
@@ -403,9 +403,9 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'فطيرة مفروم',
     description: 'لحم بلدي مفروم معصج بالبهارات الشرقية والبصل والجبن',
     prices: [
-      { label: 'وسط', price: 135 },
-      { label: 'كبير', price: 195 },
-      { label: 'صاروخ', price: 105 }
+      { label: 'وسط', price: 120 },
+      { label: 'كبير', price: 180 },
+      { label: 'صاروخ', price: 90 }
     ]
   },
   {
@@ -414,9 +414,9 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'فطيرة هوت دوج',
     description: 'قطع هوت دوج فاخرة مع جبنة رومي وموتزاريلا وفلفل ألوان',
     prices: [
-      { label: 'وسط', price: 125 },
-      { label: 'كبير', price: 190 },
-      { label: 'صاروخ', price: 105 }
+      { label: 'وسط', price: 110 },
+      { label: 'كبير', price: 175 },
+      { label: 'صاروخ', price: 90 }
     ]
   },
   {
@@ -425,9 +425,9 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'فطيرة مشكل لحوم',
     description: 'مزيج ملوكي من السجق واللحم المفروم والبسطرمة والسوسيس مع ميكس أجبان',
     prices: [
-      { label: 'وسط', price: 145 },
-      { label: 'كبير', price: 225 },
-      { label: 'صاروخ', price: 110 }
+      { label: 'وسط', price: 130 },
+      { label: 'كبير', price: 210 },
+      { label: 'صاروخ', price: 95 }
     ],
     tags: ['popular']
   },
@@ -437,9 +437,9 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'فطيرة فراخ',
     description: 'قطع صدور دجاج متبلة مع فلفل ألوان وطماطم وجبنة موتزاريلا ورومي',
     prices: [
-      { label: 'وسط', price: 145 },
-      { label: 'كبير', price: 225 },
-      { label: 'صاروخ', price: 110 }
+      { label: 'وسط', price: 130 },
+      { label: 'كبير', price: 210 },
+      { label: 'صاروخ', price: 95 }
     ]
   },
   {
@@ -448,9 +448,9 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'فطيرة بسطرمة كيري',
     description: 'قطع بسطرمة بلدي مع جبنة كيري كريمية فاخرة وموتزاريلا وش ملوكي',
     prices: [
-      { label: 'وسط', price: 165 },
-      { label: 'كبير', price: 255 },
-      { label: 'صاروخ', price: 130 }
+      { label: 'وسط', price: 150 },
+      { label: 'كبير', price: 240 },
+      { label: 'صاروخ', price: 115 }
     ],
     tags: ['popular', 'special']
   },
@@ -460,9 +460,9 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'فطيرة سوبر سوبريم',
     description: 'تشكيلة غنية تجمع كل النكهات: لحوم، بسطرمة، مشروم، خضار وجبن دبل',
     prices: [
-      { label: 'وسط', price: 145 },
-      { label: 'كبير', price: 225 },
-      { label: 'صاروخ', price: 110 }
+      { label: 'وسط', price: 130 },
+      { label: 'كبير', price: 210 },
+      { label: 'صاروخ', price: 95 }
     ],
     tags: ['popular']
   },
@@ -472,9 +472,9 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'فطيرة ميكس فراخ',
     description: 'شاورما دجاج، بانيه كرسبي، واستربس مع ميكس أجبان وزيتون',
     prices: [
-      { label: 'وسط', price: 155 },
-      { label: 'كبير', price: 235 },
-      { label: 'صاروخ', price: 115 }
+      { label: 'وسط', price: 140 },
+      { label: 'كبير', price: 220 },
+      { label: 'صاروخ', price: 100 }
     ],
     tags: ['popular']
   },
@@ -484,9 +484,9 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'فطيرة تونة',
     description: 'تونة قطع مفتتة مع فلفل وزيتون وليمون وجبنة رومي خفيفة',
     prices: [
-      { label: 'وسط', price: 145 },
-      { label: 'كبير', price: 225 },
-      { label: 'صاروخ', price: 110 }
+      { label: 'وسط', price: 130 },
+      { label: 'كبير', price: 210 },
+      { label: 'صاروخ', price: 95 }
     ]
   },
   {
@@ -495,9 +495,9 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'فطيرة مشروم',
     description: 'حبات المشروم الطازجة مع الفلفل الألوان وميكس جبنة سايحة',
     prices: [
-      { label: 'وسط', price: 135 },
-      { label: 'كبير', price: 200 },
-      { label: 'صاروخ', price: 105 }
+      { label: 'وسط', price: 120 },
+      { label: 'كبير', price: 185 },
+      { label: 'صاروخ', price: 90 }
     ]
   },
   {
@@ -530,9 +530,9 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'فطيرة سلسبيل',
     description: 'سبيشال الفطاطري: طبقتين حشو لحوم مشكلة ودجاج مع بسطرمة وأجبان وش ملوكي',
     prices: [
-      { label: 'وسط', price: 155 },
-      { label: 'كبير', price: 235 },
-      { label: 'صاروخ', price: 115 }
+      { label: 'وسط', price: 140 },
+      { label: 'كبير', price: 220 },
+      { label: 'صاروخ', price: 100 }
     ],
     tags: ['special', 'popular']
   },
@@ -542,9 +542,9 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'فطيره نص مشكل جبن + نص مشكل لحوم',
     description: 'نصف فطيرة مشكل جبن ونصف فطيرة مشكل لحوم بلدي مورقة بالسمن البلدي',
     prices: [
-      { label: 'وسط', price: 145 },
-      { label: 'كبير', price: 225 },
-      { label: 'صاروخ', price: 110 }
+      { label: 'وسط', price: 130 },
+      { label: 'كبير', price: 210 },
+      { label: 'صاروخ', price: 95 }
     ],
     tags: ['popular', 'combo', 'special']
   },
@@ -556,8 +556,8 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'كريب موتزاريلا',
     description: 'كريب أو كونو مقرمش محشو بكمية وفيرة من الجبنة الموتزاريلا السايحة مع خضار وصصوصات',
     prices: [
-      { label: 'كريب', price: 65 },
-      { label: 'كونو', price: 80 }
+      { label: 'كريب', price: 55 },
+      { label: 'كونو', price: 70 }
     ]
   },
   {
@@ -566,8 +566,8 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'كريب مشكل جبن',
     description: 'موتزاريلا، رومي، شيدر، كيري مع بطاطس صوابع وكاتشب ومايونيز',
     prices: [
-      { label: 'كريب', price: 85 },
-      { label: 'كونو', price: 100 }
+      { label: 'كريب', price: 75 },
+      { label: 'كونو', price: 90 }
     ],
     tags: ['popular']
   },
@@ -577,8 +577,8 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'كريب بطاطس',
     description: 'أصابع بطاطس فارم فريتس مقرمشة مع توابل الكريب الخاصة والموتزاريلا والمايونيز',
     prices: [
-      { label: 'كريب', price: 65 },
-      { label: 'كونو', price: 80 }
+      { label: 'كريب', price: 55 },
+      { label: 'كونو', price: 70 }
     ]
   },
   {
@@ -587,8 +587,8 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'كريب برجر',
     description: 'شريحة برجر لحم بقري مشوية مع خس، طماطم، صوص جبنة شيدر وموتزاريلا',
     prices: [
-      { label: 'كريب', price: 90 },
-      { label: 'كونو', price: 105 }
+      { label: 'كريب', price: 80 },
+      { label: 'كونو', price: 95 }
     ]
   },
   {
@@ -597,8 +597,8 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'كريب سجق',
     description: 'سجق بلدي شرقي محمر ومتبل مع خضار وصوصات كرسبي وموتزاريلا',
     prices: [
-      { label: 'كريب', price: 90 },
-      { label: 'كونو', price: 105 }
+      { label: 'كريب', price: 80 },
+      { label: 'كونو', price: 95 }
     ]
   },
   {
@@ -607,8 +607,8 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'كريب مفروم',
     description: 'لحم مفروم بلدي معصج مع صوص جبنة وموتزاريلا وخضار مقرمش',
     prices: [
-      { label: 'كريب', price: 90 },
-      { label: 'كونو', price: 105 }
+      { label: 'كريب', price: 80 },
+      { label: 'كونو', price: 95 }
     ]
   },
   {
@@ -617,8 +617,8 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'كريب سوسيس',
     description: 'قطع هوت دوج وسوسيس ممتازة مع خردل ومايونيز وجبنة سايحة',
     prices: [
-      { label: 'كريب', price: 90 },
-      { label: 'كونو', price: 105 }
+      { label: 'كريب', price: 80 },
+      { label: 'كونو', price: 95 }
     ]
   },
   {
@@ -627,8 +627,8 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'كريب بسطرمة',
     description: 'بسطرمة بلدي مع جبنة رومي وموتزاريلا وزيتون وطماطم',
     prices: [
-      { label: 'كريب', price: 95 },
-      { label: 'كونو', price: 110 }
+      { label: 'كريب', price: 85 },
+      { label: 'كونو', price: 100 }
     ]
   },
   {
@@ -637,8 +637,8 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'كريب ميكس لحوم',
     description: 'سجق + لحم مفروم + بسطرمة + سوسيس مع موتزاريلا مضاعفة وصوص الباربكيو',
     prices: [
-      { label: 'كريب', price: 105 },
-      { label: 'كونو', price: 120 }
+      { label: 'كريب', price: 95 },
+      { label: 'كونو', price: 110 }
     ],
     tags: ['popular']
   },
@@ -648,8 +648,8 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'كريب كفتة',
     description: 'أصابع كفتة لحم مشوية على الفحم مع طحينة وخضار وموتزاريلا',
     prices: [
-      { label: 'كريب', price: 105 },
-      { label: 'كونو', price: 120 }
+      { label: 'كريب', price: 95 },
+      { label: 'كونو', price: 110 }
     ]
   },
   {
@@ -658,8 +658,8 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'كريب فراخ',
     description: 'شاورما صدور دجاج مشوية ومتبلة مع ثومية وموتزاريلا وخيار مخلل',
     prices: [
-      { label: 'كريب', price: 105 },
-      { label: 'كونو', price: 120 }
+      { label: 'كريب', price: 95 },
+      { label: 'كونو', price: 110 }
     ]
   },
   {
@@ -668,8 +668,8 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'كريب استربس',
     description: 'أصابع صدور دجاج استربس مقرمشة حارة أو عادية مع صوص الشيدر والرانش',
     prices: [
-      { label: 'كريب', price: 105 },
-      { label: 'كونو', price: 120 }
+      { label: 'كريب', price: 95 },
+      { label: 'كونو', price: 110 }
     ],
     tags: ['popular']
   },
@@ -679,8 +679,8 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'كريب بانية',
     description: 'قطع دجاج بانيه مقلي ذهبي مقرمش مع بطاطس وصوص مايونيز وكاتشب',
     prices: [
-      { label: 'كريب', price: 85 },
-      { label: 'كونو', price: 100 }
+      { label: 'كريب', price: 75 },
+      { label: 'كونو', price: 90 }
     ]
   },
   {
@@ -689,8 +689,8 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'كريب فاهيتا فراخ',
     description: 'شرائح دجاج فاهيتا مع فلفل ألوان وبصل وتوابل مكسيكية مع موتزاريلا',
     prices: [
-      { label: 'كريب', price: 105 },
-      { label: 'كونو', price: 120 }
+      { label: 'كريب', price: 95 },
+      { label: 'كونو', price: 110 }
     ]
   },
   {
@@ -699,8 +699,8 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'كريب سوبر كرانشي',
     description: 'دجاج كرانشي شديد القرمشة مع صوص جبنة وصوص كوكتيل وموتزاريلا غنية',
     prices: [
-      { label: 'كريب', price: 105 },
-      { label: 'كونو', price: 120 }
+      { label: 'كريب', price: 95 },
+      { label: 'كونو', price: 110 }
     ],
     tags: ['popular', 'spicy']
   },
@@ -710,8 +710,8 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'كريب تشيكن مكسيكانو',
     description: 'دجاج متبل بخلطة مكسيكانو الحارة مع فلفل هالبينو وجبن شيدر وموتزاريلا',
     prices: [
-      { label: 'كريب', price: 95 },
-      { label: 'كونو', price: 110 }
+      { label: 'كريب', price: 85 },
+      { label: 'كونو', price: 100 }
     ],
     tags: ['spicy']
   },
@@ -721,8 +721,8 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'كريب ميكس فراخ',
     description: 'مزيج فاخر من البانيه والاستربس والشاورما مع صوص رانش وموتزاريلا',
     prices: [
-      { label: 'كريب', price: 115 },
-      { label: 'كونو', price: 130 }
+      { label: 'كريب', price: 105 },
+      { label: 'كونو', price: 120 }
     ],
     tags: ['popular']
   },
@@ -732,8 +732,8 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'كريب كوردن بلو',
     description: 'رولات دجاج كوردن بلو محشوة بالجبن والبيف المدخن مع بطاطس وموتزاريلا',
     prices: [
-      { label: 'كريب', price: 105 },
-      { label: 'كونو', price: 120 }
+      { label: 'كريب', price: 95 },
+      { label: 'كونو', price: 110 }
     ]
   },
   {
@@ -742,8 +742,8 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'كريب شيش طاووق',
     description: 'شيش طاووق فراخ مشوي ومتبل بخلطة الزبادي والبهارات مع فلفل ألوان',
     prices: [
-      { label: 'كريب', price: 105 },
-      { label: 'كونو', price: 120 }
+      { label: 'كريب', price: 95 },
+      { label: 'كونو', price: 110 }
     ]
   },
   {
@@ -752,8 +752,8 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'كريب تونة',
     description: 'تونة قطع فاخرة مع بصل خفيف وفلفل وليمون وجبنة موتزاريلا',
     prices: [
-      { label: 'كريب', price: 110 },
-      { label: 'كونو', price: 125 }
+      { label: 'كريب', price: 100 },
+      { label: 'كونو', price: 115 }
     ]
   },
   {
@@ -782,8 +782,8 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'كريب تشيكن سلسبيل',
     description: 'سبيشال المحل: تشكيلة دجاج مقرمش ومشوي مع بسطرمة وصوصات خاصة وجبنة موتزاريلا دبل',
     prices: [
-      { label: 'كريب', price: 135 },
-      { label: 'كونو', price: 150 }
+      { label: 'كريب', price: 125 },
+      { label: 'كونو', price: 140 }
     ],
     tags: ['popular']
   },
@@ -795,8 +795,8 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'مكرونة خضروات',
     description: 'مكرونة فرن بالخضار المشكل والصلصة الحمراء الغنية وزيت الزيتون والبهارات',
     prices: [
-      { label: 'وسط', price: 40 },
-      { label: 'كبير', price: 60 }
+      { label: 'وسط', price: 35 },
+      { label: 'كبير', price: 55 }
     ]
   },
   {
@@ -805,8 +805,8 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'مكرونة مفروم',
     description: 'طاجن مكرونة باللحم البلدي المفروم المعصج وصلصة الطماطم والموتزاريلا',
     prices: [
-      { label: 'وسط', price: 60 },
-      { label: 'كبير', price: 80 }
+      { label: 'وسط', price: 55 },
+      { label: 'كبير', price: 75 }
     ],
     tags: ['popular']
   },
@@ -816,8 +816,8 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'مكرونة سجق',
     description: 'طاجن مكرونة بالسجق الشرقي البلدي مع فلفل حار وصلصة متبلة',
     prices: [
-      { label: 'وسط', price: 60 },
-      { label: 'كبير', price: 80 }
+      { label: 'وسط', price: 55 },
+      { label: 'كبير', price: 75 }
     ]
   },
   {
@@ -826,8 +826,8 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'مكرونة بالكبدة',
     description: 'مكرونة فرن مع كبدة إسكندراني متبلة بالثوم والليمون والفلفل',
     prices: [
-      { label: 'وسط', price: 60 },
-      { label: 'كبير', price: 80 }
+      { label: 'وسط', price: 55 },
+      { label: 'كبير', price: 75 }
     ],
     tags: ['spicy']
   },
@@ -837,8 +837,8 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'مكرونة هوت دوج',
     description: 'مكرونة بقطع الهوت دوج والزيتون وصوص الطماطم والجبنة الرومي',
     prices: [
-      { label: 'وسط', price: 60 },
-      { label: 'كبير', price: 80 }
+      { label: 'وسط', price: 55 },
+      { label: 'كبير', price: 75 }
     ]
   },
   {
@@ -847,8 +847,8 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'مكرونة فراخ',
     description: 'طاجن مكرونة بقطع صدور الفراخ المشوية مع صوص أحمر وموتزاريلا',
     prices: [
-      { label: 'وسط', price: 70 },
-      { label: 'كبير', price: 90 }
+      { label: 'وسط', price: 65 },
+      { label: 'كبير', price: 85 }
     ]
   },
   {
@@ -857,8 +857,8 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'مكرونة استربس',
     description: 'مكرونة مع قطع استربس دجاج مقرمشة وصوص جبنة شيدر وموتزاريلا',
     prices: [
-      { label: 'وسط', price: 70 },
-      { label: 'كبير', price: 90 }
+      { label: 'وسط', price: 65 },
+      { label: 'كبير', price: 85 }
     ]
   },
   {
@@ -867,8 +867,8 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'مكرونة بانية',
     description: 'مكرونة فرن مع قطع بانيه ذهبي مقرمش وصلصة إيطالية وجبن',
     prices: [
-      { label: 'وسط', price: 60 },
-      { label: 'كبير', price: 80 }
+      { label: 'وسط', price: 55 },
+      { label: 'كبير', price: 75 }
     ]
   },
   {
@@ -877,8 +877,8 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'مكرونة برجر',
     description: 'طاجن مكرونة بقطع برجر لحم مشوي وصوص الطماطم والموتزاريلا',
     prices: [
-      { label: 'وسط', price: 60 },
-      { label: 'كبير', price: 80 }
+      { label: 'وسط', price: 55 },
+      { label: 'كبير', price: 75 }
     ]
   },
   {
@@ -887,8 +887,8 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'مكرونة ميكس فراخ',
     description: 'تشكيلة فراخ شاورما واستربس وبانيه مع وايت صوص أو صلصة حمراء وموتزاريلا',
     prices: [
-      { label: 'وسط', price: 75 },
-      { label: 'كبير', price: 95 }
+      { label: 'وسط', price: 70 },
+      { label: 'كبير', price: 90 }
     ],
     tags: ['popular']
   },
@@ -898,8 +898,8 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'مكرونة مشكل لحوم',
     description: 'سجق، مفروم، بسطرمة وسوسيس مع صوص طماطم وموتزاريلا مضاعفة',
     prices: [
-      { label: 'وسط', price: 70 },
-      { label: 'كبير', price: 95 }
+      { label: 'وسط', price: 65 },
+      { label: 'كبير', price: 90 }
     ],
     tags: ['popular']
   },
@@ -909,8 +909,8 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'مكرونة مشكل جبن',
     description: 'طاجن مكرونة غرقان بميكس الأجبان الأربعة مع الكريمة والموتزاريلا',
     prices: [
-      { label: 'وسط', price: 60 },
-      { label: 'كبير', price: 80 }
+      { label: 'وسط', price: 55 },
+      { label: 'كبير', price: 75 }
     ]
   },
   {
@@ -919,8 +919,8 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'مكرونة بسطرمة',
     description: 'مكرونة بقطع البسطرمة والجبنة الرومي والموتزاريلا والفلفل',
     prices: [
-      { label: 'وسط', price: 70 },
-      { label: 'كبير', price: 90 }
+      { label: 'وسط', price: 65 },
+      { label: 'كبير', price: 85 }
     ]
   },
   {
@@ -929,8 +929,8 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'مكرونة نجرسكو',
     description: 'النجرسكو الأصلية: مكرونة مع فراخ، مشروم، وايت صوص كريمي غني وموتزاريلا وش ذهبي',
     prices: [
-      { label: 'وسط', price: 75 },
-      { label: 'كبير', price: 95 }
+      { label: 'وسط', price: 70 },
+      { label: 'كبير', price: 90 }
     ],
     tags: ['popular']
   },
@@ -940,8 +940,8 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'مكرونة كفتة',
     description: 'طاجن مكرونة بكرات كفتة اللحم البلدي المشوية مع الصلصة والجبن',
     prices: [
-      { label: 'وسط', price: 75 },
-      { label: 'كبير', price: 95 }
+      { label: 'وسط', price: 70 },
+      { label: 'كبير', price: 90 }
     ]
   },
   {
@@ -970,8 +970,8 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'مكرونة مشروم',
     description: 'مكرونة بقطع المشروم الطازجة مع الكريمة والجبنة الموتزاريلا',
     prices: [
-      { label: 'وسط', price: 60 },
-      { label: 'كبير', price: 80 }
+      { label: 'وسط', price: 55 },
+      { label: 'كبير', price: 75 }
     ]
   },
   {
@@ -980,8 +980,8 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'مكرونة تونة',
     description: 'طاجن مكرونة بتونة قطع فاخرة مع صلصة الطماطم الإيطالية والفلفل الرومي والزيتون',
     prices: [
-      { label: 'وسط', price: 90 },
-      { label: 'كبير', price: 110 }
+      { label: 'وسط', price: 85 },
+      { label: 'كبير', price: 105 }
     ]
   },
 
@@ -992,8 +992,8 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'سندوتش برجر',
     description: 'برجر لحم بقري مشوي مع خس وطماطم وخيار مخلل وصوص البرجر اللذيذ',
     prices: [
-      { label: 'فينو', price: 25 },
-      { label: 'سوري', price: 55 }
+      { label: 'فينو', price: 20 },
+      { label: 'سوري', price: 50 }
     ]
   },
   {
@@ -1002,8 +1002,8 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'سندوتش بطاطس',
     description: 'بطاطس مقلية ذهبية مقرمشة مع كاتشب ومايونيز وتوابل',
     prices: [
-      { label: 'فينو', price: 20 },
-      { label: 'سوري', price: 30 }
+      { label: 'فينو', price: 15 },
+      { label: 'سوري', price: 25 }
     ]
   },
   {
@@ -1012,8 +1012,8 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'سندوتش فراخ بانية',
     description: 'قطعة صدور دجاج بانيه كرسبي مقلية مع مايونيز وخس',
     prices: [
-      { label: 'فينو', price: 25 },
-      { label: 'سوري', price: 55 }
+      { label: 'فينو', price: 20 },
+      { label: 'سوري', price: 50 }
     ]
   },
   {
@@ -1022,8 +1022,8 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'سندوتش جبنة مقلية',
     description: 'جبنة رومي أو شيدر مقلية ذهبية سايحة مع طماطم وخيار',
     prices: [
-      { label: 'فينو', price: 25 },
-      { label: 'سوري', price: 40 }
+      { label: 'فينو', price: 20 },
+      { label: 'سوري', price: 35 }
     ]
   },
   {
@@ -1032,8 +1032,8 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'سندوتش كبدة',
     description: 'كبدة إسكندراني بلدي متبلة بالفلفل الحار والليمون والكمون',
     prices: [
-      { label: 'فينو', price: 20 },
-      { label: 'سوري', price: 35 }
+      { label: 'فينو', price: 15 },
+      { label: 'سوري', price: 30 }
     ],
     tags: ['spicy']
   },
@@ -1043,8 +1043,8 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'سندوتش برجر جبنه',
     description: 'برجر لحم بقري مع شريحة جبنة شيدر أمريكية سايحة وصوص خاص',
     prices: [
-      { label: 'فينو', price: 30 },
-      { label: 'سوري', price: 65 }
+      { label: 'فينو', price: 25 },
+      { label: 'سوري', price: 60 }
     ]
   },
   {
@@ -1053,8 +1053,8 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'سندوتش سوسيس',
     description: 'سوسيس مشوح مع فلفل ألوان وبصل وتوابل ومستردا',
     prices: [
-      { label: 'فينو', price: 25 },
-      { label: 'سوري', price: 55 }
+      { label: 'فينو', price: 20 },
+      { label: 'سوري', price: 50 }
     ]
   },
   {
@@ -1063,7 +1063,7 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'سندوتش برجر بيض',
     description: 'برجر لحم مع بيض مقلي طازج وخضار وصوصات',
     prices: [
-      { label: 'فينو', price: 30 }
+      { label: 'فينو', price: 25 }
     ]
   },
   {
@@ -1072,8 +1072,8 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'سندوتش كفته',
     description: 'كفتة لحم بلدي مشوية على السيخ مع سلطة طحينة وبقدونس',
     prices: [
-      { label: 'فينو', price: 30 },
-      { label: 'سوري', price: 65 }
+      { label: 'فينو', price: 25 },
+      { label: 'سوري', price: 60 }
     ]
   },
   {
@@ -1082,8 +1082,8 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'سندوتش سجق',
     description: 'سجق بلدي شرقي بالصلصة والفلفل والبصل والتوابل السرية',
     prices: [
-      { label: 'فينو', price: 30 },
-      { label: 'سوري', price: 60 }
+      { label: 'فينو', price: 25 },
+      { label: 'سوري', price: 55 }
     ]
   },
   {
@@ -1092,8 +1092,8 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'سندوتش شاورمة فراخ',
     description: 'شاورما دجاج متبلة على السيخ مع تومية وخيار مخلل',
     prices: [
-      { label: 'فينو', price: 35 },
-      { label: 'سوري', price: 65 }
+      { label: 'فينو', price: 30 },
+      { label: 'سوري', price: 60 }
     ],
     tags: ['popular']
   },
@@ -1103,8 +1103,8 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'سندوتش شيش طاووق',
     description: 'شيش طاووق فراخ مشوي ومتبل مع فلفل ألوان وتومية',
     prices: [
-      { label: 'فينو', price: 35 },
-      { label: 'سوري', price: 65 }
+      { label: 'فينو', price: 30 },
+      { label: 'سوري', price: 60 }
     ]
   },
   {
@@ -1113,8 +1113,8 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'سندوتش زنجر',
     description: 'صدر دجاج زنجر حار ومقرمش جداً مع صوص مايونيز وخس وشيدر',
     prices: [
-      { label: 'فينو', price: 35 },
-      { label: 'سوري', price: 65 }
+      { label: 'فينو', price: 30 },
+      { label: 'سوري', price: 60 }
     ],
     tags: ['spicy', 'popular']
   },
@@ -1124,7 +1124,7 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'سندوتش برجر بيض جبنه',
     description: 'ميكس السوبر: برجر لحم + بيض مقلي + جبنة شيدر سايحة',
     prices: [
-      { label: 'فينو', price: 35 }
+      { label: 'فينو', price: 30 }
     ]
   },
   {
@@ -1133,7 +1133,7 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'سندوتش بيض بالبسطرمة',
     description: 'بيض بلدي مخفوق ومقلي مع قطع البسطرمة البلدي بالزبدة',
     prices: [
-      { label: 'فينو', price: 30 }
+      { label: 'فينو', price: 25 }
     ]
   },
   {
@@ -1142,8 +1142,8 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'سندوتش فاهيتا فراخ',
     description: 'فاهيتا دجاج مع فلفل ألوان وبصل وصوص مكسيكي',
     prices: [
-      { label: 'فينو', price: 35 },
-      { label: 'سوري', price: 65 }
+      { label: 'فينو', price: 30 },
+      { label: 'سوري', price: 60 }
     ]
   },
 
@@ -1154,8 +1154,8 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'فطيرة سكر',
     description: 'فطير بلدي مورق بالسمن البلدي مرشوش بالسكر البودرة واللبن الدافئ',
     prices: [
-      { label: 'وسط', price: 50 },
-      { label: 'كبير', price: 80 }
+      { label: 'وسط', price: 45 },
+      { label: 'كبير', price: 75 }
     ]
   },
   {
@@ -1164,8 +1164,8 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'فطيرة زبيب وجوزة الهند',
     description: 'فطير بالسكر واللبن محشو بالزبيب الفاخر وجوز الهند المبشور',
     prices: [
-      { label: 'وسط', price: 70 },
-      { label: 'كبير', price: 110 }
+      { label: 'وسط', price: 65 },
+      { label: 'كبير', price: 105 }
     ]
   },
   {
@@ -1174,8 +1174,8 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'فطيرة كاستر',
     description: 'حشوة كاسترد فانيليا ناعمة وكريمية غنية بالسمن البلدي والسكر',
     prices: [
-      { label: 'وسط', price: 60 },
-      { label: 'كبير', price: 90 }
+      { label: 'وسط', price: 55 },
+      { label: 'كبير', price: 85 }
     ]
   },
   {
@@ -1184,8 +1184,8 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'فطيرة بسبوسة',
     description: 'فطير بلدي محشو بقطع البسبوسة الشرقية الطرية مع القشطة والشربات',
     prices: [
-      { label: 'وسط', price: 75 },
-      { label: 'كبير', price: 110 }
+      { label: 'وسط', price: 70 },
+      { label: 'كبير', price: 105 }
     ]
   },
   {
@@ -1194,8 +1194,8 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'فطيرة كنافة',
     description: 'فطير محشو بالكنافة المحمصة بالسمن البلدي والمكسرات',
     prices: [
-      { label: 'وسط', price: 75 },
-      { label: 'كبير', price: 110 }
+      { label: 'وسط', price: 70 },
+      { label: 'كبير', price: 105 }
     ]
   },
   {
@@ -1204,8 +1204,8 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'فطيرة مكسرات',
     description: 'تشكيلة فاخرة من البندق، اللوز، الفستق، والكاجو مع السمن البلدي والعسل',
     prices: [
-      { label: 'وسط', price: 80 },
-      { label: 'كبير', price: 115 }
+      { label: 'وسط', price: 75 },
+      { label: 'كبير', price: 110 }
     ]
   },
   {
@@ -1214,8 +1214,8 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'فطيرة قشطة وعسل',
     description: 'فطير بلدي ساخن غرقان بقشطة فلاحي طازجة وعسل نحل طبيعي',
     prices: [
-      { label: 'وسط', price: 80 },
-      { label: 'كبير', price: 115 }
+      { label: 'وسط', price: 75 },
+      { label: 'كبير', price: 110 }
     ],
     tags: ['popular']
   },
@@ -1225,8 +1225,8 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'فطيرة قشطة وعسل مكسرات',
     description: 'الميكس الفاخر: قشطة فلاحي + عسل نحل طبيعي + مكسرات مشكلة محمصة',
     prices: [
-      { label: 'وسط', price: 105 },
-      { label: 'كبير', price: 145 }
+      { label: 'وسط', price: 100 },
+      { label: 'كبير', price: 140 }
     ],
     tags: ['popular']
   },
@@ -1236,8 +1236,8 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'فطيرة شيكولاتة',
     description: 'غرقانة شيكولاتة نوتيلا أصلية سايحة مع سكر بودرة ولبن',
     prices: [
-      { label: 'وسط', price: 95 },
-      { label: 'كبير', price: 145 }
+      { label: 'وسط', price: 90 },
+      { label: 'كبير', price: 140 }
     ]
   },
   {
@@ -1246,8 +1246,8 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'فطيرة شيكولاته موز',
     description: 'شيكولاتة نوتيلا غنية مع شرائح موز طازجة وسكر بودرة',
     prices: [
-      { label: 'وسط', price: 105 },
-      { label: 'كبير', price: 145 }
+      { label: 'وسط', price: 100 },
+      { label: 'كبير', price: 140 }
     ]
   },
   {
@@ -1256,8 +1256,8 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'فطيرة شيكولاته مكسرات',
     description: 'شيكولاتة نوتيلا غنية مغطاة بحبات البندق واللوز والكاجو المحمص',
     prices: [
-      { label: 'وسط', price: 105 },
-      { label: 'كبير', price: 145 }
+      { label: 'وسط', price: 100 },
+      { label: 'كبير', price: 140 }
     ]
   },
   {
@@ -1266,8 +1266,8 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'فطيرة ميكس شيكولاته',
     description: 'نصف نوتيلا دارك ونصف نوتيلا بيضاء مع صوص شوكولاتة كندر',
     prices: [
-      { label: 'وسط', price: 110 },
-      { label: 'كبير', price: 140 }
+      { label: 'وسط', price: 105 },
+      { label: 'كبير', price: 135 }
     ],
     tags: ['popular']
   },
@@ -1277,8 +1277,8 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'فطيرة حلو سلسبيل',
     description: 'سبيشال التحلية: قشطة + عسل + مكسرات + نوتيلا + بسبوسة + كاستر وش ملوكي',
     prices: [
-      { label: 'وسط', price: 130 },
-      { label: 'كبير', price: 180 }
+      { label: 'وسط', price: 125 },
+      { label: 'كبير', price: 175 }
     ],
     tags: ['special', 'popular']
   },
@@ -1290,7 +1290,7 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'كريب شيكولاتة',
     description: 'كريب ساخن محشو بشوكولاتة نوتيلا فاخرة ومزين بصوص الشوكولاتة',
     prices: [
-      { label: 'السعر', price: 65 }
+      { label: 'السعر', price: 60 }
     ]
   },
   {
@@ -1299,7 +1299,7 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'كريب شيكولاتة مكسرات',
     description: 'نوتيلا غنية مع تشكيلة من البندق واللوز والكاجو المحمص',
     prices: [
-      { label: 'السعر', price: 75 }
+      { label: 'السعر', price: 70 }
     ]
   },
   {
@@ -1308,7 +1308,7 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'كريب شيكولاتة بالموز',
     description: 'قطع موز طازجة مع نوتيلا وصوص شوكولاتة وسكر بودرة',
     prices: [
-      { label: 'السعر', price: 70 }
+      { label: 'السعر', price: 65 }
     ]
   },
   {
@@ -1317,7 +1317,7 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'كريب شيكولاتة بالفواكه',
     description: 'تشكيلة فواكه الموسم (موز، فراولة، كيوي) مع شيكولاتة نوتيلا',
     prices: [
-      { label: 'السعر', price: 75 }
+      { label: 'السعر', price: 70 }
     ]
   },
 
