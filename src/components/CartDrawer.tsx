@@ -32,6 +32,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   const [customerPhone, setCustomerPhone] = useState('');
   const [customerAddress, setCustomerAddress] = useState('');
   const [notes, setNotes] = useState('');
+  const [orderType, setOrderType] = useState<'delivery' | 'pickup'>('delivery');
   const [copiedCash, setCopiedCash] = useState(false);
 
   const handleCopyCash = () => {
@@ -85,6 +86,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
     });
     message += `------------------------\n`;
     message += `💰 *الإجمالي النهائي:* ${totalAmount} جنيه مصري\n`;
+    message += `🛵 *طريقة الاستلام:* ${orderType === 'delivery' ? 'توصيل دليفري' : 'استلام من المحل'}\n`;
     if (safeNotes) message += `📝 *ملاحظات خاصة:* ${safeNotes}\n`;
     message += `\nشكراً لكم ونتمنى لكم وجبة شهية! ✨`;
 
@@ -212,15 +214,23 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 <div className="grid grid-cols-2 gap-2">
                   <button
                     type="button"
-                    onClick={() => setNotes(prev => prev.replace(' (استلام من المحل)', '') + ' (توصيل دليفري)')}
-                    className="p-2 rounded-xl bg-slate-900 border border-emerald-500/50 text-emerald-300 font-black text-xs flex items-center justify-center gap-1.5"
+                    onClick={() => setOrderType('delivery')}
+                    className={`p-2 rounded-xl border text-xs flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
+                      orderType === 'delivery'
+                        ? 'bg-emerald-950/60 border-emerald-400 text-emerald-300 font-black'
+                        : 'bg-slate-900 border-slate-700 text-slate-300 font-bold hover:border-amber-400'
+                    }`}
                   >
                     <span>🛵 توصيل دليفري</span>
                   </button>
                   <button
                     type="button"
-                    onClick={() => setNotes(prev => prev.replace(' (توصيل دليفري)', '') + ' (استلام من المحل)')}
-                    className="p-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-300 font-bold text-xs flex items-center justify-center gap-1.5 hover:border-amber-400"
+                    onClick={() => setOrderType('pickup')}
+                    className={`p-2 rounded-xl border text-xs flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
+                      orderType === 'pickup'
+                        ? 'bg-amber-950/50 border-amber-400 text-amber-300 font-black'
+                        : 'bg-slate-900 border-slate-700 text-slate-300 font-bold hover:border-amber-400'
+                    }`}
                   >
                     <span>🏪 استلام من المطعم</span>
                   </button>

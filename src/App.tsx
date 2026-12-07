@@ -27,7 +27,7 @@ import {
 } from './utils/security';
 import { Plus, Sparkles } from 'lucide-react';
 
-const STORAGE_KEY_ITEMS = 'salsabeel_menu_items_v25_sandwiches_discount';
+const STORAGE_KEY_ITEMS = 'salsabeel_menu_items_v28_synced_with_poster';
 const STORAGE_KEY_CATEGORIES = 'salsabeel_menu_categories_v23_basterma_cono_cheddar';
 const STORAGE_KEY_RESTAURANT = 'salsabeel_restaurant_info_v20_exact_user_menu';
 const STORAGE_KEY_CART = 'salsabeel_cart_v20';
@@ -354,7 +354,7 @@ export default function App() {
     const omitSizeLabel =
       officialItem.categoryId === 'sweet-crepes' ||
       officialItem.categoryId === 'calzone' ||
-      officialItem.categoryId === 'juices' ||
+      (officialItem.categoryId === 'juices' && officialItem.prices.length <= 1) ||
       !variantLabel.trim() ||
       variantLabel === 'السعر' ||
       variantLabel === 'عادي';
@@ -438,7 +438,7 @@ export default function App() {
       <div className="min-h-screen bg-[#cce8fd] text-slate-950 font-['Cairo',sans-serif]" dir="rtl">
         {/* Toast Notification */}
         {toastMessage && (
-          <div className="fixed bottom-6 left-6 z-50 bg-amber-500 text-slate-950 font-black px-4 py-2.5 rounded-2xl shadow-2xl flex items-center gap-2 animate-in slide-in-from-bottom-5 duration-300">
+          <div className="fixed bottom-20 left-4 sm:left-6 z-50 bg-amber-500 text-slate-950 font-black px-4 py-2.5 rounded-2xl shadow-2xl flex items-center gap-2 animate-in slide-in-from-bottom-5 duration-300">
             <Sparkles size={16} />
             <span>{toastMessage}</span>
           </div>

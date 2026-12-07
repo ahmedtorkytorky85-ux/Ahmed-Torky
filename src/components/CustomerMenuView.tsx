@@ -23,7 +23,8 @@ const FOOD_IMAGES = {
   hawawshi: '/assets/aistudio/image_e348ded2.png',
   calzone: '/assets/aistudio/image_d9fc330f.png',
   pizzaPullBg: '/assets/aistudio/image_37d749be.png',
-  brandLogoCoin: '/assets/aistudio/WhatsApp_Image_2026-11-17_at_4.54.01_PM_27ba9516.jpeg'
+  brandLogoCoin: '/assets/aistudio/WhatsApp_Image_2026-11-17_at_4.54.01_PM_27ba9516.jpeg',
+  juicesBanner: '/assets/aistudio/image_dcb1bb24.png'
 };
 
 interface CustomerMenuViewProps {
@@ -94,10 +95,26 @@ export const CustomerMenuView: React.FC<CustomerMenuViewProps> = ({
   const calzoneCategory = categories.find((c) => c.id === 'calzone');
   const juicesCategory = categories.find((c) => c.id === 'juices');
 
+  const normalizedQuery = searchQuery.toLowerCase().trim();
+
   const getCatItems = (catId?: string) => {
     if (!catId) return [];
-    return items.filter((i) => i.categoryId === catId);
+    const catList = items.filter((i) => i.categoryId === catId);
+    if (!normalizedQuery) return catList;
+    return catList.filter(
+      (i) =>
+        i.name.toLowerCase().includes(normalizedQuery) ||
+        (i.description && i.description.toLowerCase().includes(normalizedQuery))
+    );
   };
+
+  const totalSearchMatches = normalizedQuery
+    ? items.filter(
+        (i) =>
+          i.name.toLowerCase().includes(normalizedQuery) ||
+          (i.description && i.description.toLowerCase().includes(normalizedQuery))
+      ).length
+    : items.length;
 
   const getCategoryBadgeImage = (catId: string) => {
     switch (catId) {
@@ -112,11 +129,14 @@ export const CustomerMenuView: React.FC<CustomerMenuViewProps> = ({
       case 'sandwiches':
         return FOOD_IMAGES.syrian;
       case 'crepes':
+      case 'sweet-crepes':
         return FOOD_IMAGES.crepeCloseUp;
       case 'hawawshi':
         return FOOD_IMAGES.hawawshi;
       case 'calzone':
         return FOOD_IMAGES.calzone;
+      case 'juices':
+        return FOOD_IMAGES.juicesBanner;
       default:
         return null;
     }
@@ -142,13 +162,17 @@ export const CustomerMenuView: React.FC<CustomerMenuViewProps> = ({
         <div className="bg-gradient-to-r from-[#012f52] via-[#025b96] to-[#012f52] border-b-2 border-amber-400 text-white py-2.5 px-3 flex items-center justify-center shadow-sm">
           <div className="flex items-center gap-2 text-center">
             <span className="text-amber-300 text-base font-black select-none">★</span>
-            {badgeImg && (
+            {badgeImg ? (
               <img
                 src={badgeImg}
                 alt={category.name}
                 referrerPolicy="no-referrer"
                 className="w-7 h-7 rounded-full object-cover border-2 border-amber-300 shadow-xs shrink-0 bg-slate-900"
               />
+            ) : (
+              <span className="text-lg leading-none select-none" aria-hidden="true">
+                {category.icon}
+              </span>
             )}
             <h2 className="text-[20px] sm:text-[22px] font-black font-['Cairo'] text-white tracking-wide drop-shadow-[0_2px_3px_rgba(0,0,0,0.65)]">
               {category.name}
@@ -232,6 +256,14 @@ export const CustomerMenuView: React.FC<CustomerMenuViewProps> = ({
                         ★
                       </span>
                     )}
+                    {item.tags?.includes('spicy') && (
+                      <span
+                        className="text-[13px] shrink-0 select-none"
+                        title="حار"
+                      >
+                        🌶️
+                      </span>
+                    )}
                     {/* Continuous Dotted Leader Line Connecting Item Name to Left Prices */}
                     <span
                       aria-hidden="true"
@@ -312,25 +344,29 @@ export const CustomerMenuView: React.FC<CustomerMenuViewProps> = ({
                         }
 
                         return (
-                          <button
-                            key={pIdx}
-                            type="button"
-                            onClick={() => handleAdd(item, p.label, p.price)}
-                            className={`${
-                              isSides ? 'w-[48px] sm:w-[52px]' : 'min-w-[56px] px-2.5'
-                            } h-9 text-center font-black font-['Cairo'] tabular-nums text-[17.5px] sm:text-[18.5px] rounded-lg cursor-pointer transition-all active:scale-95 flex items-center justify-center border-2 group/btn ${
-                              isJustAdded
-                                ? 'bg-[#15803d] border-[#166534] text-white shadow-sm'
-                                : 'bg-white border-sky-400/80 text-[#01223d] hover:bg-[#025b96] hover:border-[#ffe600] hover:text-white shadow-2xs'
-                            }`}
-                            title={
-                              hasMeaningfulLabel
-                                ? `إضافة ${item.name} (${p.label}) بسعر ${p.price} ج.م`
-                                : `إضافة ${item.name} بسعر ${p.price} ج.م`
-                            }
-                          >
-                            <span>{p.price}</span>
-                          </button>
+                          <React.Fragment key={pIdx}>
+                            {pIdx > 0 && item.categoryId === 'juices' && item.prices.length === 2 && (
+                              <span className="text-sky-600 font-black text-sm select-none">-</span>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => handleAdd(item, p.label, p.price)}
+                              className={`${
+                                isSides ? 'w-[48px] sm:w-[52px]' : 'min-w-[54px] px-2'
+                              } h-9 text-center font-black font-['Cairo'] tabular-nums text-[17.5px] sm:text-[18.5px] rounded-lg cursor-pointer transition-all active:scale-95 flex items-center justify-center border-2 group/btn ${
+                                isJustAdded
+                                  ? 'bg-[#15803d] border-[#166534] text-white shadow-sm'
+                                  : 'bg-white border-sky-400/80 text-[#01223d] hover:bg-[#025b96] hover:border-[#ffe600] hover:text-white shadow-2xs'
+                              }`}
+                              title={
+                                hasMeaningfulLabel
+                                  ? `إضافة ${item.name} (${p.label}) بسعر ${p.price} ج.م`
+                                  : `إضافة ${item.name} بسعر ${p.price} ج.م`
+                              }
+                            >
+                              <span>{p.price}</span>
+                            </button>
+                          </React.Fragment>
                         );
                       })
                     )}
@@ -345,14 +381,17 @@ export const CustomerMenuView: React.FC<CustomerMenuViewProps> = ({
   };
 
   const quickNavCategories = [
-    { title: 'بيتزا إيطالي', image: FOOD_IMAGES.pizza, targetCat: 'pizza' },
-    { title: 'فطاير حادق', image: FOOD_IMAGES.feteer, targetCat: 'savory-pies' },
-    { title: 'كريب | كونو', image: FOOD_IMAGES.crepeCloseUp, targetCat: 'crepes' },
-    { title: 'مكرونات', image: FOOD_IMAGES.pasta, targetCat: 'pasta' },
-    { title: 'سندوتشات', image: FOOD_IMAGES.syrian, targetCat: 'sandwiches' },
-    { title: 'فطاير حلو', image: FOOD_IMAGES.sweetFeteer, targetCat: 'sweet-pies' },
-    { title: 'حواوشي إيطالي', image: FOOD_IMAGES.hawawshi, targetCat: 'hawawshi' },
-    { title: 'كالزوني إيطالي', image: FOOD_IMAGES.calzone, targetCat: 'calzone' }
+    { title: 'بيتزا إيطالي', image: FOOD_IMAGES.pizza, icon: '🍕', targetCat: 'pizza' },
+    { title: 'فطاير حادق', image: FOOD_IMAGES.feteer, icon: '🥟', targetCat: 'savory-pies' },
+    { title: 'كريب | كونو', image: FOOD_IMAGES.crepeCloseUp, icon: '🌯', targetCat: 'crepes' },
+    { title: 'مكرونات', image: FOOD_IMAGES.pasta, icon: '🍝', targetCat: 'pasta' },
+    { title: 'سندوتشات', image: FOOD_IMAGES.syrian, icon: '🥪', targetCat: 'sandwiches' },
+    { title: 'فطاير حلو', image: FOOD_IMAGES.sweetFeteer, icon: '🥧', targetCat: 'sweet-pies' },
+    { title: 'كريب حلو', image: FOOD_IMAGES.crepeCloseUp, icon: '🥞', targetCat: 'sweet-crepes' },
+    { title: 'حواوشي إيطالي', image: FOOD_IMAGES.hawawshi, icon: '🫓', targetCat: 'hawawshi' },
+    { title: 'كالزوني إيطالي', image: FOOD_IMAGES.calzone, icon: '🥐', targetCat: 'calzone' },
+    { title: 'سلطات وإضافات', image: null, icon: '🍟', targetCat: 'sides' },
+    { title: 'عصائر وآيس كريم', image: FOOD_IMAGES.juicesBanner, icon: '🥤', targetCat: 'juices' }
   ];
 
   return (
@@ -524,7 +563,7 @@ export const CustomerMenuView: React.FC<CustomerMenuViewProps> = ({
             aria-label="أقسام المنيو"
             className="px-3 sm:px-5 pt-3.5 pb-3 border-b-2 border-sky-400/80 bg-[#e0f2fe]/90"
           >
-            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2">
               {quickNavCategories.map((card, idx) => {
                 const isActive = activeNavCat === card.targetCat;
                 return (
@@ -532,27 +571,38 @@ export const CustomerMenuView: React.FC<CustomerMenuViewProps> = ({
                     key={idx}
                     type="button"
                     onClick={() => scrollToCategory(card.targetCat)}
-                    className={`rounded-xl px-3 py-2 flex items-center justify-between gap-2 border-2 transition-all active:scale-[0.98] active:bg-[#012f52] active:text-white cursor-pointer group whitespace-nowrap ${
+                    className={`rounded-xl px-2.5 py-2 flex items-center justify-between gap-2 border-2 transition-all active:scale-[0.98] active:bg-[#012f52] active:text-white cursor-pointer group whitespace-nowrap ${
                       isActive
                         ? 'bg-[#025b96] text-white border-[#012f52] shadow-md'
                         : 'bg-gradient-to-b from-[#bae6fd] to-[#7dd3fc] hover:bg-none hover:bg-[#025b96] text-slate-950 hover:text-white border-[#0284c7]/75 hover:border-[#012f52] shadow-sm hover:shadow-md'
                     }`}
                   >
                     <span
-                      className={`text-[14.5px] sm:text-[15.5px] font-black truncate transition-colors ${
+                      className={`text-[13.5px] sm:text-[14.5px] font-black truncate transition-colors ${
                         isActive ? 'text-white' : 'text-slate-950 group-hover:text-white'
                       }`}
                     >
                       {card.title}
                     </span>
-                    <img
-                      src={card.image}
-                      alt=""
-                      referrerPolicy="no-referrer"
-                      className={`w-8 h-8 rounded-full object-cover border-2 shadow-xs shrink-0 bg-slate-900 ${
-                        isActive ? 'border-white' : 'border-amber-400 group-hover:border-white'
-                      }`}
-                    />
+                    {card.image ? (
+                      <img
+                        src={card.image}
+                        alt=""
+                        referrerPolicy="no-referrer"
+                        className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full object-cover border-2 shadow-xs shrink-0 bg-slate-900 ${
+                          isActive ? 'border-white' : 'border-amber-400 group-hover:border-white'
+                        }`}
+                      />
+                    ) : (
+                      <span
+                        aria-hidden="true"
+                        className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-base border-2 shadow-xs shrink-0 bg-[#012f52] ${
+                          isActive ? 'border-white' : 'border-amber-400 group-hover:border-white'
+                        }`}
+                      >
+                        {card.icon}
+                      </span>
+                    )}
                   </button>
                 );
               })}
@@ -561,39 +611,75 @@ export const CustomerMenuView: React.FC<CustomerMenuViewProps> = ({
 
           {/* 4-COLUMN VERTICAL MENU BLOCKS (RTL: Right to Left) */}
           <div className="p-2.5 sm:p-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3.5 items-start">
-              {/* Column 1 (Far Right): بيتزا إيطالي + السلطات والإضافات */}
-              <div className="flex flex-col">
-                {renderSection(pizzaCategory)}
-                {renderSection(sidesCategory)}
+            {normalizedQuery && (
+              <div className="mb-3.5 bg-[#012b4a] text-white border-2 border-amber-400 rounded-xl px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 shadow-sm">
+                <div className="text-xs sm:text-sm font-black">
+                  نتائج البحث عن <span className="text-[#ffe600]">"{searchQuery.trim()}"</span>:{' '}
+                  <span className="font-['Cairo'] tabular-nums text-[#ffe600]">
+                    {totalSearchMatches}
+                  </span>{' '}
+                  صنف
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  className="bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs px-3 py-1 rounded-lg cursor-pointer transition-colors"
+                >
+                  عرض المنيو بالكامل ✕
+                </button>
               </div>
+            )}
 
-              {/* Column 2: فطاير حادق + فطاير حلو */}
-              <div className="flex flex-col">
-                {renderSection(savoryPiesCategory)}
-                {renderSection(sweetPiesCategory)}
+            {normalizedQuery && totalSearchMatches === 0 ? (
+              <div className="bg-[#f0f9ff] border-2 border-sky-400 rounded-2xl p-8 text-center shadow-sm">
+                <p className="text-lg font-black text-[#01223d] mb-2">
+                  لا توجد أصناف مطابقة للبحث "{searchQuery.trim()}"
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  className="bg-[#025b96] hover:bg-[#012f52] text-white font-black text-sm px-5 py-2 rounded-xl cursor-pointer transition-colors"
+                >
+                  إعادة عرض جميع الأصناف
+                </button>
               </div>
+            ) : (
+              <>
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3.5 items-start">
+                  {/* Column 1 (Far Right): بيتزا إيطالي + السلطات والإضافات */}
+                  <div className="flex flex-col">
+                    {renderSection(pizzaCategory)}
+                    {renderSection(sidesCategory)}
+                  </div>
 
-              {/* Column 3: مكرونات + سندوتشات */}
-              <div className="flex flex-col">
-                {renderSection(pastaCategory)}
-                {renderSection(sandwichesCategory)}
-              </div>
+                  {/* Column 2: فطاير حادق + فطاير حلو */}
+                  <div className="flex flex-col">
+                    {renderSection(savoryPiesCategory)}
+                    {renderSection(sweetPiesCategory)}
+                  </div>
 
-              {/* Column 4 (Far Left): كريب | كونو + كريب حلو */}
-              <div className="flex flex-col">
-                {renderSection(crepesCategory)}
-                {renderSection(sweetCrepesCategory)}
-              </div>
-            </div>
+                  {/* Column 3: مكرونات + سندوتشات */}
+                  <div className="flex flex-col">
+                    {renderSection(pastaCategory)}
+                    {renderSection(sandwichesCategory)}
+                  </div>
 
-            {/* SECONDARY 2/3-COLUMN ROW: حواوشي إيطالي + كالزوني إيطالي + عصائر و آيس كريم */}
-            {(hawawshiCategory || calzoneCategory || juicesCategory) && (
-              <div className="mt-4 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5 items-start">
-                {renderSection(hawawshiCategory)}
-                {renderSection(calzoneCategory)}
-                {renderSection(juicesCategory)}
-              </div>
+                  {/* Column 4 (Far Left): كريب | كونو + كريب حلو */}
+                  <div className="flex flex-col">
+                    {renderSection(crepesCategory)}
+                    {renderSection(sweetCrepesCategory)}
+                  </div>
+                </div>
+
+                {/* SECONDARY 2/3-COLUMN ROW: حواوشي إيطالي + كالزوني إيطالي + عصائر و آيس كريم */}
+                {(hawawshiCategory || calzoneCategory || juicesCategory) && (
+                  <div className="mt-4 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5 items-start">
+                    {renderSection(hawawshiCategory)}
+                    {renderSection(calzoneCategory)}
+                    {renderSection(juicesCategory)}
+                  </div>
+                )}
+              </>
             )}
           </div>
 
@@ -650,7 +736,7 @@ export const CustomerMenuView: React.FC<CustomerMenuViewProps> = ({
               href={`https://wa.me/${restaurant.whatsappNumber.replace(/[^0-9]/g, '')}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="hidden sm:flex py-2 px-3 rounded-lg bg-[#15803d] hover:bg-[#166534] text-white font-black text-xs items-center gap-1.5 whitespace-nowrap"
+              className="flex py-2 px-2.5 sm:px-3 rounded-lg bg-[#15803d] hover:bg-[#166534] text-white font-black text-xs items-center gap-1.5 whitespace-nowrap"
             >
               <MessageCircle size={14} />
               <span>واتساب</span>
