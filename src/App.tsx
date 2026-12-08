@@ -23,7 +23,8 @@ import {
   validateMenuCategories,
   validateMenuItems,
   reconcileCartWithMenu,
-  sanitizePrice
+  sanitizePrice,
+  ADMIN_CRED_STORAGE_KEY
 } from './utils/security';
 import { Plus, Sparkles } from 'lucide-react';
 
@@ -35,13 +36,15 @@ const STORAGE_KEY_THEME = 'salsabeel_theme_v20';
 const STORAGE_KEY_LAYOUT = 'salsabeel_layout_v20';
 
 export default function App() {
-  // Theme & Layout for Admin
+  // Theme & Layout for Admin (validated against fixed allowlists)
   const [currentTheme, setCurrentTheme] = useState<MenuTheme>(() => {
-    return (localStorage.getItem(STORAGE_KEY_THEME) as MenuTheme) || 'dark';
+    const raw = localStorage.getItem(STORAGE_KEY_THEME);
+    return raw === 'light' || raw === 'italian' || raw === 'dark' ? raw : 'dark';
   });
 
   const [cardLayout, setCardLayout] = useState<'grid' | 'compact'>(() => {
-    return (localStorage.getItem(STORAGE_KEY_LAYOUT) as 'grid' | 'compact') || 'grid';
+    const raw = localStorage.getItem(STORAGE_KEY_LAYOUT);
+    return raw === 'compact' || raw === 'grid' ? raw : 'grid';
   });
 
   // Persistent restaurant data
@@ -169,17 +172,75 @@ export default function App() {
   // Notifications
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
-  // Ensure Customer Mode displays the clean /menu-salsabeel path in the URL bar
+  // Ensure Customer Mode displays the clean /menu-salsabeel path without untrusted query/hash parameters
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const params = new URLSearchParams(window.location.search);
     const isAdminUrl = params.get('admin') === '1' || window.location.hash === '#admin';
     if (isCustomerMode && !isAdminUrl) {
-      if (window.location.pathname !== '/menu-salsabeel') {
+      if (
+        window.location.pathname !== '/menu-salsabeel' ||
+        window.location.search ||
+        window.location.hash
+      ) {
         window.history.replaceState(null, '', '/menu-salsabeel');
       }
     }
   }, [isCustomerMode]);
+
+  // Reconcile cart prices if storage changes externally in another tab
+  useEffect(() => {
+    const handleCartStorageSync = (e: StorageEvent) => {
+      if (e.key === STORAGE_KEY_CART) {
+        const parsedRaw = safeJsonParse<unknown>(e.newValue);
+        setCart(reconcileCartWithMenu(parsedRaw, items));
+      }
+    };
+    window.addEventListener('storage', handleCartStorageSync);
+    return () => window.removeEventListener('storage', handleCartStorageSync);
+  }, [items]);
+
+  // Auto-lock Admin session after 15 minutes of inactivity or if admin credential storage is modified in another tab
+  useEffect(() => {
+    if (isCustomerMode || !isAdminAuthenticated) return;
+
+    const IDLE_TIMEOUT_MS = 15 * 60 * 1000;
+    let timeoutId = window.setTimeout(() => {
+      setIsEditMode(false);
+      setIsAdminAuthenticated(false);
+      setToastMessage('تم قفل لوحة الإدارة تلقائياً لعدم النشاط 🔒');
+    }, IDLE_TIMEOUT_MS);
+
+    let lastReset = Date.now();
+    const resetTimer = () => {
+      const now = Date.now();
+      if (now - lastReset < 5000) return;
+      lastReset = now;
+      window.clearTimeout(timeoutId);
+      timeoutId = window.setTimeout(() => {
+        setIsEditMode(false);
+        setIsAdminAuthenticated(false);
+        setToastMessage('تم قفل لوحة الإدارة تلقائياً لعدم النشاط 🔒');
+      }, IDLE_TIMEOUT_MS);
+    };
+
+    const handleStorageChange = (e: StorageEvent) => {
+      if (e.key === ADMIN_CRED_STORAGE_KEY || e.key === null) {
+        setIsEditMode(false);
+        setIsAdminAuthenticated(false);
+      }
+    };
+
+    const events: Array<keyof WindowEventMap> = ['pointerdown', 'keydown', 'scroll', 'touchstart'];
+    events.forEach((evt) => window.addEventListener(evt, resetTimer, { passive: true }));
+    window.addEventListener('storage', handleStorageChange);
+
+    return () => {
+      window.clearTimeout(timeoutId);
+      events.forEach((evt) => window.removeEventListener(evt, resetTimer));
+      window.removeEventListener('storage', handleStorageChange);
+    };
+  }, [isCustomerMode, isAdminAuthenticated]);
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -459,6 +520,7 @@ export default function App() {
           isOpen={isCartOpen}
           onClose={() => setIsCartOpen(false)}
           cart={cart}
+          menuItems={items}
           onUpdateQuantity={handleUpdateCartQuantity}
           onRemoveItem={handleRemoveCartItem}
           onClearCart={handleClearCart}
@@ -527,8 +589,11 @@ export default function App() {
         }}
         isCustomerMode={isCustomerMode}
         onToggleCustomerMode={() => {
+          setIsEditMode(false);
+          setIsAdminAuthenticated(false);
           setIsCustomerMode(true);
-          showToast('تم العودة إلى منيو الزبائن الأزرق السماوي 🛒');
+          window.history.replaceState(null, '', '/menu-salsabeel');
+          showToast('تم قفل الإدارة والعودة إلى منيو الزبائن 🔒🛒');
         }}
         onLockAdmin={() => {
           setIsEditMode(false);
@@ -571,7 +636,12 @@ export default function App() {
               </div>
 
               <button
-                onClick={() => setIsCustomerMode(true)}
+                onClick={() => {
+                  setIsEditMode(false);
+                  setIsAdminAuthenticated(false);
+                  setIsCustomerMode(true);
+                  window.history.replaceState(null, '', '/menu-salsabeel');
+                }}
                 className="bg-sky-500 hover:bg-sky-400 text-slate-950 font-black px-4 py-2 rounded-xl flex items-center gap-1.5 cursor-pointer shadow-md shrink-0"
               >
                 <span>👁️</span>
@@ -814,6 +884,7 @@ export default function App() {
         isOpen={isCartOpen}
         onClose={() => setIsCartOpen(false)}
         cart={cart}
+        menuItems={items}
         onUpdateQuantity={handleUpdateCartQuantity}
         onRemoveItem={handleRemoveCartItem}
         onClearCart={handleClearCart}
@@ -824,7 +895,12 @@ export default function App() {
         isOpen={isShareModalOpen}
         onClose={() => setIsShareModalOpen(false)}
         restaurant={restaurant}
-        onOpenCustomerView={() => setIsCustomerMode(true)}
+        onOpenCustomerView={() => {
+          setIsEditMode(false);
+          setIsAdminAuthenticated(false);
+          setIsCustomerMode(true);
+          window.history.replaceState(null, '', '/menu-salsabeel');
+        }}
       />
 
     </div>

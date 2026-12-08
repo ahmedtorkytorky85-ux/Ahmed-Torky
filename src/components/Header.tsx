@@ -1,5 +1,6 @@
 import React from 'react';
 import { RestaurantInfo } from '../types/menu';
+import { sanitizePhone, sanitizeWhatsappDigits, buildWhatsAppApiUrl, openStandardWhatsApp } from '../utils/security';
 import { 
   Phone, 
   MapPin, 
@@ -142,25 +143,33 @@ export const Header: React.FC<HeaderProps> = ({
 
             {/* Contact Numbers & WhatsApp */}
             <div className="flex flex-wrap items-center justify-center gap-2 w-full md:w-auto">
-              {restaurant.deliveryPhones.map((phone, idx) => (
-                <a
-                  key={idx}
-                  href={`tel:${phone}`}
-                  className={`text-xs font-bold py-1.5 px-3 rounded-xl flex items-center gap-1.5 shadow-sm transition-transform active:scale-95 border ${
-                    isLightTheme
-                      ? 'bg-slate-100 hover:bg-slate-200 border-slate-300 text-slate-800'
-                      : 'bg-slate-800/90 hover:bg-slate-700/90 border-slate-700/80 text-slate-200'
-                  }`}
-                >
-                  <Phone size={13} className="text-emerald-500" />
-                  <span dir="ltr">{phone}</span>
-                </a>
-              ))}
+              {restaurant.deliveryPhones.map((phone, idx) => {
+                const safePhone = sanitizePhone(phone);
+                if (!safePhone) return null;
+                return (
+                  <a
+                    key={idx}
+                    href={`tel:${safePhone}`}
+                    className={`text-xs font-bold py-1.5 px-3 rounded-xl flex items-center gap-1.5 shadow-sm transition-transform active:scale-95 border ${
+                      isLightTheme
+                        ? 'bg-slate-100 hover:bg-slate-200 border-slate-300 text-slate-800'
+                        : 'bg-slate-800/90 hover:bg-slate-700/90 border-slate-700/80 text-slate-200'
+                    }`}
+                  >
+                    <Phone size={13} className="text-emerald-500" />
+                    <span dir="ltr">{safePhone}</span>
+                  </a>
+                );
+              })}
               
               <a
-                href={`https://wa.me/${restaurant.whatsappNumber.replace(/[^0-9]/g, '')}`}
+                href={buildWhatsAppApiUrl(sanitizeWhatsappDigits(restaurant.whatsappNumber) || '201094450011')}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={(e) => {
+                  e.preventDefault();
+                  openStandardWhatsApp(sanitizeWhatsappDigits(restaurant.whatsappNumber) || '201094450011');
+                }}
                 className="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold py-1.5 px-3.5 rounded-xl flex items-center gap-1.5 shadow-md shadow-emerald-600/30 transition-transform active:scale-95"
               >
                 <MessageCircle size={14} />

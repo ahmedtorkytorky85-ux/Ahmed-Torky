@@ -68,14 +68,15 @@ export const EditItemModal: React.FC<EditItemModalProps> = ({
   const handlePriceChange = (index: number, field: 'label' | 'price', value: string) => {
     const next = [...prices];
     if (field === 'price') {
-      next[index].price = parseFloat(value) || 0;
+      next[index].price = sanitizePrice(value);
     } else {
-      next[index].label = value;
+      next[index].label = value.slice(0, 30);
     }
     setPrices(next);
   };
 
   const handleAddPriceVariant = () => {
+    if (prices.length >= 6) return;
     setPrices([...prices, { label: 'حجم إضافي', price: 50 }]);
   };
 
@@ -97,6 +98,8 @@ export const EditItemModal: React.FC<EditItemModalProps> = ({
     const safeName = sanitizeText(name, 100);
     if (!safeName) return;
 
+    const validCategory = categories.find((c) => c.id === categoryId)?.id || categories[0]?.id || 'pizza';
+
     const safePrices = prices
       .map((p) => ({
         label: sanitizeText(p.label, 30) || 'السعر',
@@ -107,7 +110,7 @@ export const EditItemModal: React.FC<EditItemModalProps> = ({
     const savedItem: MenuItem = {
       id: item?.id || `custom-${Date.now()}`,
       name: safeName,
-      categoryId,
+      categoryId: validCategory,
       description: sanitizeText(description, 280),
       prices: safePrices.length > 0 ? safePrices : [{ label: 'السعر', price: 0 }],
       tags
@@ -156,6 +159,7 @@ export const EditItemModal: React.FC<EditItemModalProps> = ({
             <input
               type="text"
               required
+              maxLength={100}
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="مثال: بيتزا مارجريتا، كريب استربس..."
@@ -188,6 +192,7 @@ export const EditItemModal: React.FC<EditItemModalProps> = ({
             </label>
             <textarea
               rows={2}
+              maxLength={280}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="مثال: صلصة طماطم متبلة، جبنة موتزاريلا، ريحان..."

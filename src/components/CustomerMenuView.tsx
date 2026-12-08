@@ -11,6 +11,7 @@ import {
   Check
 } from 'lucide-react';
 import { SalsabeelWordmark } from './SalsabeelWordmark';
+import { sanitizeText, sanitizeWhatsappDigits, buildWhatsAppApiUrl, openStandardWhatsApp } from '../utils/security';
 
 const FOOD_IMAGES = {
   pizza: '/assets/aistudio/image_86369f0e.png',
@@ -95,7 +96,7 @@ export const CustomerMenuView: React.FC<CustomerMenuViewProps> = ({
   const calzoneCategory = categories.find((c) => c.id === 'calzone');
   const juicesCategory = categories.find((c) => c.id === 'juices');
 
-  const normalizedQuery = searchQuery.toLowerCase().trim();
+  const normalizedQuery = sanitizeText(searchQuery, 60).toLowerCase();
 
   const getCatItems = (catId?: string) => {
     if (!catId) return [];
@@ -418,9 +419,10 @@ export const CustomerMenuView: React.FC<CustomerMenuViewProps> = ({
             <Search size={15} className="absolute right-3 top-1/2 -translate-y-1/2 text-sky-200" />
             <input
               type="text"
+              maxLength={60}
               placeholder="ابحث عن أي صنف..."
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              onChange={(e) => setSearchQuery(sanitizeText(e.target.value, 60))}
               className="w-full bg-[#023b63] border border-sky-400/50 rounded-lg pr-9 pl-7 py-1.5 text-sm text-white placeholder-sky-200/75 focus:outline-none focus:border-amber-400 font-['Cairo']"
             />
             {searchQuery && (
@@ -733,9 +735,13 @@ export const CustomerMenuView: React.FC<CustomerMenuViewProps> = ({
 
           <div className="flex items-center gap-2 shrink-0">
             <a
-              href={`https://wa.me/${restaurant.whatsappNumber.replace(/[^0-9]/g, '')}`}
+              href={buildWhatsAppApiUrl(sanitizeWhatsappDigits(restaurant.whatsappNumber) || '201094450011')}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={(e) => {
+                e.preventDefault();
+                openStandardWhatsApp(sanitizeWhatsappDigits(restaurant.whatsappNumber) || '201094450011');
+              }}
               className="flex py-2 px-2.5 sm:px-3 rounded-lg bg-[#15803d] hover:bg-[#166534] text-white font-black text-xs items-center gap-1.5 whitespace-nowrap"
             >
               <MessageCircle size={14} />

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { RestaurantInfo } from '../types/menu';
-import { openSafeExternalUrl } from '../utils/security';
+import { openStandardWhatsApp, sanitizeSafeOrigin, sanitizeText } from '../utils/security';
 import { 
   X, 
   Copy, 
@@ -45,9 +45,10 @@ export const ShareMenuModal: React.FC<ShareMenuModalProps> = ({
 
   if (!isOpen) return null;
 
-  const origin = typeof window !== 'undefined' ? window.location.origin : '';
+  const rawOrigin = typeof window !== 'undefined' ? window.location.origin : '';
+  const origin = sanitizeSafeOrigin(rawOrigin);
   const isCustomHostedDomain =
-    origin.startsWith('http') &&
+    Boolean(origin) &&
     !origin.includes('ais-dev-') &&
     !origin.includes('ais-pre-') &&
     !origin.includes('aistudio') &&
@@ -66,21 +67,20 @@ export const ShareMenuModal: React.FC<ShareMenuModalProps> = ({
 
   // Current browser URL / Dev URL
   const currentDevUrl =
-    typeof window !== 'undefined' && origin.startsWith('http')
+    origin
       ? `${origin}/menu-salsabeel`
       : 'https://ais-dev-vdurahzzova44qfuc6tfrn-743744296146.europe-west2.run.app/menu-salsabeel';
 
   const handleCopy = (url: string, type: 'public' | 'dev') => {
-    navigator.clipboard.writeText(url);
+    navigator.clipboard?.writeText(url);
     setCopiedType(type);
     setTimeout(() => setCopiedType(null), 3000);
   };
 
-  const shareText = `منيو ${restaurant.name} الرسمي أونلاين 🍕✨\nتصفح جميع الأسعار المحدثة، واحسب إجمالي فاتورة طلبك، واطلب دليفري فوراً عبر الرابط التالي:\n${publicSharedUrl}`;
+  const shareText = `منيو ${sanitizeText(restaurant.name, 80)} الرسمي أونلاين 🍕✨\nتصفح جميع الأسعار المحدثة، واحسب إجمالي فاتورة طلبك، واطلب دليفري فوراً عبر الرابط التالي:\n${publicSharedUrl}`;
 
   const handleShareWhatsApp = () => {
-    const encoded = encodeURIComponent(shareText);
-    openSafeExternalUrl(`https://wa.me/?text=${encoded}`);
+    openStandardWhatsApp('', shareText);
   };
 
   return (

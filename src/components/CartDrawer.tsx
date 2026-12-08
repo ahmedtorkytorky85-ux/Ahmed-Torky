@@ -1,18 +1,20 @@
 import React, { useState } from 'react';
-import { CartItem, RestaurantInfo } from '../types/menu';
+import { CartItem, MenuItem, RestaurantInfo } from '../types/menu';
 import { X, Plus, Minus, Trash2, ShoppingBag, Send, Phone, Wallet, Copy, Check } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import {
   sanitizeText,
   sanitizePhone,
   sanitizeWhatsappDigits,
-  openSafeExternalUrl
+  openStandardWhatsApp,
+  reconcileCartWithMenu
 } from '../utils/security';
 
 interface CartDrawerProps {
   isOpen: boolean;
   onClose: () => void;
   cart: CartItem[];
+  menuItems?: MenuItem[];
   onUpdateQuantity: (cartId: string, delta: number) => void;
   onRemoveItem: (cartId: string) => void;
   onClearCart: () => void;
@@ -23,6 +25,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   isOpen,
   onClose,
   cart,
+  menuItems,
   onUpdateQuantity,
   onRemoveItem,
   onClearCart,
@@ -34,6 +37,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   const [notes, setNotes] = useState('');
   const [orderType, setOrderType] = useState<'delivery' | 'pickup'>('delivery');
   const [copiedCash, setCopiedCash] = useState(false);
+  const [isSending, setIsSending] = useState(false);
 
   const handleCopyCash = () => {
     navigator.clipboard?.writeText('01094450011');
@@ -43,11 +47,17 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
   if (!isOpen) return null;
 
-  const totalAmount = cart.reduce((acc, item) => acc + item.price * item.quantity, 0);
+  const verifiedCart =
+    menuItems && menuItems.length > 0 ? reconcileCartWithMenu(cart, menuItems) : cart;
+  const totalAmount = verifiedCart.reduce((acc, item) => acc + item.price * item.quantity, 0);
+
+  const stripWhatsAppFormat = (text: string) => text.replace(/[*_~`]/g, '');
 
   const handleSendWhatsAppOrder = (e: React.FormEvent) => {
     e.preventDefault();
-    if (cart.length === 0) return;
+    if (verifiedCart.length === 0 || isSending) return;
+    setIsSending(true);
+    setTimeout(() => setIsSending(false), 1500);
 
     // Trigger confetti
     try {
@@ -56,29 +66,28 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
         spread: 70,
         origin: { y: 0.6 }
       });
-    } catch (e) {
+    } catch {
       // ignore
     }
 
     // Sanitize user-entered fields and verify restaurant WhatsApp target before building message
-    const safeName = sanitizeText(customerName, 80);
+    const safeName = stripWhatsAppFormat(sanitizeText(customerName, 80));
     const safePhone = sanitizePhone(customerPhone, 20);
-    const safeAddress = sanitizeText(customerAddress, 180);
-    const safeNotes = sanitizeText(notes, 200);
-    const cleanNumber = sanitizeWhatsappDigits(restaurant.whatsappNumber);
-    if (!cleanNumber) return;
+    const safeAddress = stripWhatsAppFormat(sanitizeText(customerAddress, 180));
+    const safeNotes = stripWhatsAppFormat(sanitizeText(notes, 200));
+    const cleanNumber = sanitizeWhatsappDigits(restaurant.whatsappNumber) || '201094450011';
 
-    // Format Arabic WhatsApp message
-    let message = `*طلب جديد من منيو ${sanitizeText(restaurant.name, 80)}* 🍕\n\n`;
+    // Format Arabic WhatsApp message using verified catalog prices
+    let message = `*طلب جديد من منيو ${stripWhatsAppFormat(sanitizeText(restaurant.name, 80))}* 🍕\n\n`;
     if (safeName) message += `👤 *اسم العميل:* ${safeName}\n`;
     if (safePhone) message += `📱 *رقم الهاتف:* ${safePhone}\n`;
     if (safeAddress) message += `📍 *عنوان التوصيل:* ${safeAddress}\n\n`;
 
     message += `📋 *تفاصيل الطلب:*\n`;
     message += `------------------------\n`;
-    cart.forEach((item, index) => {
-      const safeItemName = sanitizeText(item.name, 100);
-      const safeVariant = sanitizeText(item.variantLabel, 30);
+    verifiedCart.forEach((item, index) => {
+      const safeItemName = stripWhatsAppFormat(sanitizeText(item.name, 100));
+      const safeVariant = stripWhatsAppFormat(sanitizeText(item.variantLabel, 30));
       message += safeVariant
         ? `${index + 1}. *${safeItemName}* (${safeVariant})\n`
         : `${index + 1}. *${safeItemName}*\n`;
@@ -90,9 +99,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
     if (safeNotes) message += `📝 *ملاحظات خاصة:* ${safeNotes}\n`;
     message += `\nشكراً لكم ونتمنى لكم وجبة شهية! ✨`;
 
-    const encoded = encodeURIComponent(message);
-    const url = `https://wa.me/${cleanNumber}?text=${encoded}`;
-    openSafeExternalUrl(url);
+    openStandardWhatsApp(cleanNumber, message);
   };
 
   return (
@@ -343,11 +350,13 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
               {/* Direct WhatsApp Order Button */}
               <button
+                type="submit"
+                disabled={isSending}
                 onClick={handleSendWhatsAppOrder}
-                className="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-500 via-emerald-600 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-black text-sm flex items-center justify-center gap-2 shadow-xl shadow-emerald-600/30 transition-transform active:scale-95 cursor-pointer"
+                className="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-500 via-emerald-600 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-black text-sm flex items-center justify-center gap-2 shadow-xl shadow-emerald-600/30 transition-transform active:scale-95 cursor-pointer disabled:opacity-60"
               >
                 <Send size={16} />
-                <span>إرسال الفاتورة والطلب عبر الواتساب فوراً 📲</span>
+                <span>{isSending ? 'جارٍ فتح واتساب...' : 'إرسال الفاتورة والطلب عبر الواتساب فوراً 📲'}</span>
               </button>
             </div>
           )}

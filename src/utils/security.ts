@@ -5,11 +5,11 @@ const MAX_JSON_BYTES = 1_500_000; // 1.5 MB ceiling for imported JSON or stored 
 const MAX_PRICE = 50_000;
 const ALLOWED_TAGS = new Set(['spicy', 'popular', 'special', 'vegan', 'combo']);
 
-const ADMIN_CRED_STORAGE_KEY = 'salsabeel_admin_cred_v1';
+export const ADMIN_CRED_STORAGE_KEY = 'salsabeel_admin_cred_v1';
 const ADMIN_ATTEMPT_STORAGE_KEY = 'salsabeel_admin_attempts_v1';
 const MAX_FAILED_ATTEMPTS = 5;
-const LOCKOUT_DURATION_MS = 60_000; // 60 seconds cooldown after 5 wrong tries
-const PBKDF2_ITERATIONS = 120_000;
+const LOCKOUT_DURATION_MS = 60_000; // Base 60s cooldown, escalates progressively
+const PBKDF2_ITERATIONS = 310_000; // OWASP PBKDF2-HMAC-SHA256 baseline
 
 interface StoredAdminCredential {
   v: 1;
@@ -57,13 +57,17 @@ export function safeJsonParse<T>(raw: string | null): T | null {
 }
 
 /**
- * Strips invisible control characters and enforces safe max length.
+ * Strips HTML tags, dangerous URI schemes, invisible control characters, and enforces max length.
  */
 export function sanitizeText(value: unknown, maxLen = 160, allowNewlines = false): string {
   if (typeof value !== 'string') return '';
-  const cleaned = allowNewlines
-    ? value.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '')
-    : value.replace(/[\u0000-\u001F\u007F]/g, ' ');
+  let cleaned = value
+    .replace(/<[^>]*>/g, '')
+    .replace(/[<>]/g, '')
+    .replace(/(?:javascript|vbscript|data\s*:\s*text\/html)\s*:/gi, '');
+  cleaned = allowNewlines
+    ? cleaned.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '')
+    : cleaned.replace(/[\u0000-\u001F\u007F]/g, ' ');
   return cleaned.trim().slice(0, maxLen);
 }
 
@@ -127,6 +131,88 @@ export function openSafeExternalUrl(rawUrl: string): boolean {
       win.opener = null;
     }
     return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Builds a validated HTTPS WhatsApp API URL (avoids wa.me default-app overrides toward WhatsApp Business).
+ */
+export function buildWhatsAppApiUrl(phoneDigits?: string, rawText?: string): string {
+  const cleanDigits = phoneDigits ? sanitizeWhatsappDigits(phoneDigits) : '';
+  const cleanText = typeof rawText === 'string' ? rawText.slice(0, 4000) : '';
+  const queryParts: string[] = [];
+  if (cleanDigits) queryParts.push(`phone=${cleanDigits}`);
+  if (cleanText) queryParts.push(`text=${encodeURIComponent(cleanText)}`);
+  const queryStr = queryParts.join('&');
+  return `https://api.whatsapp.com/send${queryStr ? `?${queryStr}` : ''}`;
+}
+
+/**
+ * Opens standard WhatsApp Messenger (com.whatsapp on Android, whatsapp:// on iOS)
+ * so customers are not routed into WhatsApp Business when sending orders.
+ */
+export function openStandardWhatsApp(phoneDigits?: string, rawText?: string): boolean {
+  const cleanDigits = phoneDigits ? sanitizeWhatsappDigits(phoneDigits) : '';
+  const cleanText = typeof rawText === 'string' ? rawText.slice(0, 4000) : '';
+  const queryParts: string[] = [];
+  if (cleanDigits) queryParts.push(`phone=${cleanDigits}`);
+  if (cleanText) queryParts.push(`text=${encodeURIComponent(cleanText)}`);
+  const queryStr = queryParts.join('&');
+  const httpsFallback = `https://api.whatsapp.com/send${queryStr ? `?${queryStr}` : ''}`;
+
+  const ua = typeof navigator !== 'undefined' ? navigator.userAgent : '';
+  const isAndroid = /Android/i.test(ua);
+  const isIOS = /iPhone|iPad|iPod/i.test(ua);
+
+  if (isAndroid) {
+    const intentUrl = `intent://send${queryStr ? `?${queryStr}` : ''}#Intent;scheme=whatsapp;package=com.whatsapp;S.browser_fallback_url=${encodeURIComponent(httpsFallback)};end`;
+    try {
+      window.location.assign(intentUrl);
+      return true;
+    } catch {
+      return openSafeExternalUrl(httpsFallback);
+    }
+  }
+
+  if (isIOS) {
+    const iosUrl = `whatsapp://send${queryStr ? `?${queryStr}` : ''}`;
+    try {
+      window.location.assign(iosUrl);
+      return true;
+    } catch {
+      return openSafeExternalUrl(httpsFallback);
+    }
+  }
+
+  return openSafeExternalUrl(httpsFallback);
+}
+
+/**
+ * Validates that an origin string is an http/https origin.
+ */
+export function sanitizeSafeOrigin(rawOrigin: string): string {
+  try {
+    const parsed = new URL(rawOrigin);
+    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+      return parsed.origin;
+    }
+  } catch {
+    // ignore invalid origin
+  }
+  return '';
+}
+
+/**
+ * Validates stylesheet hrefs before cloning into a print popup window.
+ */
+export function isAllowedPrintStylesheetHref(href: string, currentOrigin: string): boolean {
+  if (!href) return false;
+  try {
+    const parsed = new URL(href, currentOrigin);
+    if (parsed.origin === currentOrigin) return true;
+    return parsed.protocol === 'https:' && parsed.hostname === 'fonts.googleapis.com';
   } catch {
     return false;
   }
@@ -258,9 +344,13 @@ export function validateImportedBackup(
   const parsed = safeJsonParse<Record<string, unknown>>(rawText);
   if (!parsed || typeof parsed !== 'object') return null;
 
-  const items = validateMenuItems(parsed.items);
   const categories = validateMenuCategories(parsed.categories);
-  if (!items || !categories) return null;
+  const rawItems = validateMenuItems(parsed.items);
+  if (!rawItems || !categories) return null;
+
+  const validCategoryIds = new Set(categories.map((c) => c.id));
+  const items = rawItems.filter((item) => validCategoryIds.has(item.categoryId));
+  if (items.length === 0) return null;
 
   const restaurant = validateRestaurantInfo(parsed.restaurant, fallbackRestaurant);
   return { items, categories, restaurant };
@@ -285,7 +375,7 @@ export function reconcileCartWithMenu(raw: unknown, menuItems: MenuItem[]): Cart
     const isSingleFixed =
       officialItem.categoryId === 'sweet-crepes' ||
       officialItem.categoryId === 'calzone' ||
-      officialItem.categoryId === 'juices';
+      (officialItem.categoryId === 'juices' && officialItem.prices.length <= 1);
 
     // Look up authoritative price variant from the official menu catalog
     const matchedVariant =
@@ -428,6 +518,34 @@ export function getAdminLockoutRemainingSec(): number {
   return diff > 0 ? Math.ceil(diff / 1000) : 0;
 }
 
+const WEAK_PASSCODES = new Set([
+  '123456',
+  '1234567',
+  '12345678',
+  '123456789',
+  '654321',
+  '000000',
+  '111111',
+  '222222',
+  '123123',
+  'password',
+  'qwerty',
+  'admin1',
+  'admin123',
+  'salsabeel'
+]);
+
+export function validateNewPasscodeStrength(passcode: string): string | null {
+  const clean = passcode.trim();
+  if (clean.length < 6 || clean.length > 64) {
+    return 'يجب أن يتكون رمز المرور من 6 أحرف أو أرقام على الأقل.';
+  }
+  if (WEAK_PASSCODES.has(clean.toLowerCase()) || /^(.)\1+$/.test(clean)) {
+    return 'رمز المرور ضعيف أو متكرر. اختر رمزاً أقوى وأكثر تنوعاً.';
+  }
+  return null;
+}
+
 /**
  * Claims/sets the initial admin passcode (PBKDF2-SHA256 salted hash).
  * Rejects if a passcode already exists unless overwritten by an authenticated session via changeAdminPasscode.
@@ -437,8 +555,9 @@ export async function setupInitialAdminPasscode(passcode: string): Promise<{ ok:
     return { ok: false, error: 'تم تعيين رمز الإدارة مسبقاً.' };
   }
   const clean = passcode.trim();
-  if (clean.length < 6 || clean.length > 64) {
-    return { ok: false, error: 'يجب أن يكون رمز المرور 6 أحرف أو أرقام على الأقل.' };
+  const strengthError = validateNewPasscodeStrength(clean);
+  if (strengthError) {
+    return { ok: false, error: strengthError };
   }
 
   const saltBytes = new Uint8Array(16);
@@ -460,7 +579,7 @@ export async function setupInitialAdminPasscode(passcode: string): Promise<{ ok:
 }
 
 /**
- * Verifies an entered passcode against the stored PBKDF2 hash with brute-force lockout protection.
+ * Verifies an entered passcode against the stored PBKDF2 hash with progressive brute-force lockout protection.
  */
 export async function verifyAdminPasscode(
   passcode: string
@@ -479,23 +598,51 @@ export async function verifyAdminPasscode(
     return { ok: false, error: 'لم يتم إعداد رمز الإدارة بعد.' };
   }
 
-  const candidateHash = await derivePasscodeHash(passcode.trim(), cred.salt, cred.iter);
+  const clean = passcode.trim();
+  const safeIter = Math.max(100_000, Math.min(1_000_000, cred.iter));
+  const candidateHash = await derivePasscodeHash(clean, cred.salt, safeIter);
   const matches = timingSafeHexEqual(candidateHash, cred.hash);
 
   if (matches) {
     setAttemptState({ count: 0, lockedUntil: 0 });
+    // Upgrade legacy 120k credential transparently to 310k iterations
+    if (cred.iter < PBKDF2_ITERATIONS) {
+      try {
+        const saltBytes = new Uint8Array(16);
+        window.crypto.getRandomValues(saltBytes);
+        const newSalt = bytesToHex(saltBytes);
+        const newHash = await derivePasscodeHash(clean, newSalt, PBKDF2_ITERATIONS);
+        localStorage.setItem(
+          ADMIN_CRED_STORAGE_KEY,
+          JSON.stringify({
+            v: 1,
+            alg: 'PBKDF2-SHA256',
+            iter: PBKDF2_ITERATIONS,
+            salt: newSalt,
+            hash: newHash
+          })
+        );
+      } catch {
+        // non-fatal upgrade fallback
+      }
+    }
     return { ok: true };
   }
 
   const current = getAttemptState();
   const nextCount = current.count + 1;
+
   if (nextCount >= MAX_FAILED_ATTEMPTS) {
-    const lockedUntil = Date.now() + LOCKOUT_DURATION_MS;
-    setAttemptState({ count: 0, lockedUntil });
+    // Progressive lockout: 60s at 5, 300s (5m) at 8, 900s (15m) at 11+
+    const multiplier = nextCount >= 11 ? 15 : nextCount >= 8 ? 5 : 1;
+    const durationMs = LOCKOUT_DURATION_MS * multiplier;
+    const lockedUntil = Date.now() + durationMs;
+    setAttemptState({ count: nextCount, lockedUntil });
+    const sec = Math.ceil(durationMs / 1000);
     return {
       ok: false,
-      remainingSec: Math.ceil(LOCKOUT_DURATION_MS / 1000),
-      error: 'تم تجاوز الحد الأقصى للمحاولات الخاطئة. تم القفل مؤقتاً لمدة 60 ثانية.'
+      remainingSec: sec,
+      error: `تم تجاوز الحد الأقصى للمحاولات الخاطئة. تم القفل مؤقتاً لمدة ${sec} ثانية.`
     };
   }
 
@@ -519,8 +666,9 @@ export async function changeAdminPasscode(
     return { ok: false, error: verified.error || 'رمز المرور الحالي غير صحيح.' };
   }
   const cleanNew = newPasscode.trim();
-  if (cleanNew.length < 6 || cleanNew.length > 64) {
-    return { ok: false, error: 'يجب أن يكون الرمز الجديد 6 أحرف أو أرقام على الأقل.' };
+  const strengthError = validateNewPasscodeStrength(cleanNew);
+  if (strengthError) {
+    return { ok: false, error: strengthError };
   }
 
   const saltBytes = new Uint8Array(16);

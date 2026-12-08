@@ -4,7 +4,8 @@ import {
   hasAdminPasscode,
   setupInitialAdminPasscode,
   verifyAdminPasscode,
-  getAdminLockoutRemainingSec
+  getAdminLockoutRemainingSec,
+  validateNewPasscodeStrength
 } from '../utils/security';
 
 interface AdminAuthGateProps {
@@ -46,8 +47,9 @@ export const AdminAuthGate: React.FC<AdminAuthGateProps> = ({
     e.preventDefault();
     setError(null);
 
-    if (passcode.trim().length < 6) {
-      setError('يجب أن يتكون رمز الإدارة من 6 أحرف أو أرقام على الأقل.');
+    const strengthErr = validateNewPasscodeStrength(passcode);
+    if (strengthErr) {
+      setError(strengthErr);
       return;
     }
     if (passcode.trim() !== confirmPasscode.trim()) {

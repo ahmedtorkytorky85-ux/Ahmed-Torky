@@ -6,6 +6,7 @@ import { jsPDF } from 'jspdf';
 import { SalsabeelWordmark } from './SalsabeelWordmark';
 import { renderFrontFlyerToCanvas } from '../utils/renderFrontFlyerCanvas';
 import { stretchArabicWithKashida } from '../utils/arabicKashida';
+import { isAllowedPrintStylesheetHref } from '../utils/security';
 import { 
   Phone, 
   MapPin, 
@@ -870,10 +871,21 @@ export const PrintMenuView: React.FC<PrintMenuViewProps> = ({
     if (!frontNode && !backNode) return;
 
     const sanitizeClonedNode = (root: HTMLElement) => {
-      root.querySelectorAll('script, iframe, object, embed').forEach((el) => el.remove());
+      root
+        .querySelectorAll('script, iframe, object, embed, base, meta, link, form, input, textarea, select')
+        .forEach((el) => el.remove());
       root.querySelectorAll('*').forEach((el) => {
         Array.from(el.attributes).forEach((attr) => {
-          if (attr.name.toLowerCase().startsWith('on')) {
+          const name = attr.name.toLowerCase();
+          const val = attr.value.trim().toLowerCase();
+          if (name.startsWith('on') || name === 'srcdoc') {
+            el.removeAttribute(attr.name);
+            return;
+          }
+          if (
+            (name === 'href' || name === 'xlink:href' || name === 'src' || name === 'action' || name === 'formaction') &&
+            (val.startsWith('javascript:') || val.startsWith('vbscript:') || val.startsWith('data:text/html'))
+          ) {
             el.removeAttribute(attr.name);
           }
         });
@@ -899,12 +911,25 @@ export const PrintMenuView: React.FC<PrintMenuViewProps> = ({
       metaCharset.setAttribute('charset', 'UTF-8');
       head.appendChild(metaCharset);
 
+      const metaCsp = doc.createElement('meta');
+      metaCsp.setAttribute('http-equiv', 'Content-Security-Policy');
+      metaCsp.setAttribute(
+        'content',
+        "default-src 'self'; script-src 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; object-src 'none';"
+      );
+      head.appendChild(metaCsp);
+
       const titleEl = doc.createElement('title');
       titleEl.textContent = 'طباعة منيو بيتزا سلسبيل - وش وظهر';
       head.appendChild(titleEl);
 
-      // Copy existing app stylesheets and compiled Tailwind styles safely without external runtime scripts
+      // Copy existing app stylesheets and compiled Tailwind styles strictly from allowlisted origins
+      const currentOrigin = window.location.origin;
       document.querySelectorAll('link[rel="stylesheet"], style').forEach((styleNode) => {
+        if (styleNode.tagName.toLowerCase() === 'link') {
+          const href = styleNode.getAttribute('href') || '';
+          if (!isAllowedPrintStylesheetHref(href, currentOrigin)) return;
+        }
         head.appendChild(doc.importNode(styleNode, true));
       });
 
