@@ -8,9 +8,12 @@ import {
   Search,
   Wallet,
   Copy,
-  Check
+  Check,
+  QrCode,
+  X
 } from 'lucide-react';
 import { SalsabeelWordmark } from './SalsabeelWordmark';
+import { DigitalMenuQrCard } from './DigitalMenuQrCard';
 import { sanitizeText, sanitizeWhatsappDigits, buildWhatsAppApiUrl, openStandardWhatsApp } from '../utils/security';
 
 const FOOD_IMAGES = {
@@ -49,6 +52,7 @@ export const CustomerMenuView: React.FC<CustomerMenuViewProps> = ({
   const [lastAddedItem, setLastAddedItem] = useState<string | null>(null);
   const [copiedCash, setCopiedCash] = useState(false);
   const [activeNavCat, setActiveNavCat] = useState<string | null>(null);
+  const [isQrModalOpen, setIsQrModalOpen] = useState(false);
 
   const handleCopyCash = () => {
     navigator.clipboard?.writeText('01094450011');
@@ -437,8 +441,18 @@ export const CustomerMenuView: React.FC<CustomerMenuViewProps> = ({
             )}
           </div>
 
-          {/* Zone 3: Cart Action */}
+          {/* Zone 3: QR Code & Cart Actions */}
           <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setIsQrModalOpen(true)}
+              className="flex items-center gap-1.5 bg-[#023b63] hover:bg-[#034a7b] border border-sky-400/60 text-sky-100 hover:text-white font-black text-xs sm:text-sm px-2.5 sm:px-3 py-2 rounded-lg shadow-sm transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              title="عرض وتحميل باركود المنيو الرقمي"
+            >
+              <QrCode size={15} className="text-[#ffe600]" />
+              <span className="hidden sm:inline">باركود</span>
+            </button>
+
             <button
               type="button"
               onClick={onOpenCart}
@@ -759,6 +773,43 @@ export const CustomerMenuView: React.FC<CustomerMenuViewProps> = ({
           </div>
         </div>
       </div>
+      {/* 4. STANDALONE DIGITAL MENU QR CODE MODAL */}
+      {isQrModalOpen && (
+        <div
+          className="no-print fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm animate-in fade-in duration-200"
+          dir="rtl"
+          onClick={() => setIsQrModalOpen(false)}
+        >
+          <div
+            className="bg-slate-900 border-2 border-sky-400 rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden max-h-[92vh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="bg-gradient-to-r from-[#01223d] via-[#013b66] to-[#01223d] border-b-2 border-amber-400 px-5 py-4 flex items-center justify-between text-white">
+              <div className="flex items-center gap-2.5">
+                <QrCode size={22} className="text-[#ffe600]" />
+                <div>
+                  <h2 className="text-base sm:text-lg font-black">باركود المنيو الرقمي</h2>
+                  <p className="text-[11px] text-sky-200 font-bold">
+                    منفصل عن المنيو الورقي — جاهز للعرض والتحميل
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsQrModalOpen(false)}
+                aria-label="إغلاق نافذة الباركود"
+                className="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <div className="p-4 sm:p-5">
+              <DigitalMenuQrCard restaurant={restaurant} allowUrlCustomization={true} />
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

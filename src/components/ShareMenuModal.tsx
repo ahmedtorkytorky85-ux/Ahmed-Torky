@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { RestaurantInfo } from '../types/menu';
 import { openStandardWhatsApp, sanitizeSafeOrigin, sanitizeText } from '../utils/security';
+import { DigitalMenuQrCard } from './DigitalMenuQrCard';
 import { 
   X, 
   Copy, 
@@ -13,7 +14,8 @@ import {
   Sparkles, 
   ShoppingBag,
   Eye,
-  CheckCircle2
+  CheckCircle2,
+  Link2
 } from 'lucide-react';
 
 interface ShareMenuModalProps {
@@ -30,6 +32,7 @@ export const ShareMenuModal: React.FC<ShareMenuModalProps> = ({
   onOpenCustomerView
 }) => {
   const [copiedType, setCopiedType] = useState<'public' | 'dev' | null>(null);
+  const [activeTab, setActiveTab] = useState<'qr' | 'links'>('qr');
 
   // Close on Escape key press
   useEffect(() => {
@@ -97,14 +100,14 @@ export const ShareMenuModal: React.FC<ShareMenuModalProps> = ({
         <div className="bg-gradient-to-r from-amber-600 via-amber-500 to-yellow-500 p-5 text-slate-950 flex items-center justify-between shadow-md sticky top-0 z-10">
           <div className="flex items-center gap-3">
             <div className="w-12 h-12 rounded-2xl bg-slate-950 text-amber-400 flex items-center justify-center shadow-lg text-2xl font-black">
-              🔗
+              <QrCode size={24} />
             </div>
             <div>
               <h2 className="text-xl font-black font-['Cairo'] flex items-center gap-1.5">
-                روابط منيو العملاء والطلب المباشر
+                باركود وروابط المنيو الرقمي
               </h2>
               <p className="text-xs font-bold text-slate-900 mt-0.5">
-                مشاركة المنيو باسم المحل مع الزبائن عبر الواتساب والفيسبوك
+                عرض وتحميل باركود المنيو الرقمي (منفصل تماماً عن المنيو الورقي)
               </p>
             </div>
           </div>
@@ -116,9 +119,40 @@ export const ShareMenuModal: React.FC<ShareMenuModalProps> = ({
           </button>
         </div>
 
+        {/* Tab Bar */}
+        <div className="px-6 pt-4 bg-slate-900 flex items-center gap-2 font-['Cairo']">
+          <button
+            type="button"
+            onClick={() => setActiveTab('qr')}
+            className={`flex-1 py-2.5 px-3 rounded-xl text-xs font-black flex items-center justify-center gap-2 border transition-all cursor-pointer ${
+              activeTab === 'qr'
+                ? 'bg-sky-500 text-slate-950 border-sky-300 shadow-md'
+                : 'bg-slate-950 text-slate-300 border-slate-800 hover:border-sky-500/40'
+            }`}
+          >
+            <QrCode size={15} />
+            <span>باركود المنيو الرقمي (QR)</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('links')}
+            className={`flex-1 py-2.5 px-3 rounded-xl text-xs font-black flex items-center justify-center gap-2 border transition-all cursor-pointer ${
+              activeTab === 'links'
+                ? 'bg-amber-500 text-slate-950 border-amber-300 shadow-md'
+                : 'bg-slate-950 text-slate-300 border-slate-800 hover:border-amber-500/40'
+            }`}
+          >
+            <Link2 size={15} />
+            <span>روابط المشاركة المباشرة</span>
+          </button>
+        </div>
+
         {/* Content */}
         <div className="p-6 space-y-5 text-right font-['Cairo']">
-          
+          {activeTab === 'qr' ? (
+            <DigitalMenuQrCard restaurant={restaurant} allowUrlCustomization={true} />
+          ) : (
+            <>
           {/* Important Explanation Box on Custom Brand Domain vs Preview Host */}
           {!isCustomHostedDomain && (
             <div className="bg-amber-500/15 border-2 border-amber-400/80 rounded-2xl p-4 space-y-3 text-xs shadow-inner">
@@ -214,8 +248,11 @@ export const ShareMenuModal: React.FC<ShareMenuModalProps> = ({
             </div>
           </div>
 
+            </>
+          )}
+
           {/* Action Buttons */}
-          <div className="space-y-2.5 pt-2">
+          <div className="space-y-2.5 pt-2 border-t border-slate-800">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <button
                 onClick={handleShareWhatsApp}

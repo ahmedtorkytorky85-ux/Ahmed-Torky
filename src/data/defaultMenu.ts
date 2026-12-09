@@ -391,8 +391,8 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'فطيرة سجق كيري',
     description: 'سجق بلدي شرقي مع ميكس جبنة كيري كريمية غنية وموتزاريلا وفلفل ألوان',
     prices: [
-      { label: 'وسط', price: 160 },
-      { label: 'كبير', price: 220 },
+      { label: 'وسط', price: 150 },
+      { label: 'كبير', price: 210 },
       { label: 'صاروخ', price: 125 }
     ],
     tags: ['popular', 'special']
@@ -448,8 +448,8 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
     name: 'فطيرة بسطرمة كيري',
     description: 'قطع بسطرمة بلدي مع جبنة كيري كريمية فاخرة وموتزاريلا وش ملوكي',
     prices: [
-      { label: 'وسط', price: 160 },
-      { label: 'كبير', price: 250 },
+      { label: 'وسط', price: 150 },
+      { label: 'كبير', price: 210 },
       { label: 'صاروخ', price: 125 }
     ],
     tags: ['popular', 'special']
@@ -539,8 +539,32 @@ export const DEFAULT_MENU_ITEMS: MenuItem[] = [
   {
     id: 'f-combo-1',
     categoryId: 'savory-pies',
-    name: 'فطيره نص مشكل جبن + نص مشكل لحوم',
-    description: 'نصف فطيرة مشكل جبن ونصف فطيرة مشكل لحوم بلدي مورقة بالسمن البلدي',
+    name: 'فطيرة نص بسطرمه + نص فراخ',
+    description: 'نصف فطيرة بسطرمة بلدي ونصف فطيرة فراخ متبلة مورقة بالسمن البلدي والموتزاريلا',
+    prices: [
+      { label: 'وسط', price: 140 },
+      { label: 'كبير', price: 220 },
+      { label: 'صاروخ', price: 125 }
+    ],
+    tags: ['popular', 'combo', 'special']
+  },
+  {
+    id: 'f-combo-2',
+    categoryId: 'savory-pies',
+    name: 'فطيرة نص مشكل لحوم + نص مشكل جبن',
+    description: 'نصف فطيرة مشكل لحوم بلدي ونصف فطيرة مشكل جبن مورقة بالسمن البلدي',
+    prices: [
+      { label: 'وسط', price: 140 },
+      { label: 'كبير', price: 220 },
+      { label: 'صاروخ', price: 125 }
+    ],
+    tags: ['popular', 'combo', 'special']
+  },
+  {
+    id: 'f-combo-3',
+    categoryId: 'savory-pies',
+    name: 'فطيرة مشكل جبن + نص بسطرمه',
+    description: 'فطيرة مشكل جبن غنية مع نصف بسطرمة بلدي مورقة بالسمن البلدي والموتزاريلا',
     prices: [
       { label: 'وسط', price: 140 },
       { label: 'كبير', price: 220 },

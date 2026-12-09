@@ -19,7 +19,8 @@ import {
   Palette,
   LayoutGrid,
   List,
-  Lock
+  Lock,
+  QrCode
 } from 'lucide-react';
 
 export type MenuTheme = 'dark' | 'italian' | 'light';
@@ -220,10 +221,10 @@ export const Header: React.FC<HeaderProps> = ({
                 <button
                   onClick={onOpenShareModal}
                   className="bg-gradient-to-r from-amber-500 via-amber-400 to-yellow-500 text-slate-950 font-black px-3.5 py-1.5 rounded-xl flex items-center gap-1.5 shadow-md shadow-amber-500/25 hover:brightness-105 transition-transform active:scale-95 cursor-pointer border border-amber-300"
-                  title="مشاركة رابط المنيو والأسعار المباشر مع الزبائن والعملاء"
+                  title="عرض وتحميل باركود المنيو الرقمي ومشاركة الرابط مع العملاء"
                 >
-                  <span className="text-sm">🔗</span>
-                  <span>رابط منيو العملاء والطلب</span>
+                  <QrCode size={15} />
+                  <span>باركود ورابط المنيو</span>
                 </button>
               )}
 
