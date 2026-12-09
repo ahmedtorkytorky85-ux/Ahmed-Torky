@@ -790,7 +790,7 @@ export const CustomerMenuView: React.FC<CustomerMenuViewProps> = ({
                 <div>
                   <h2 className="text-base sm:text-lg font-black">باركود المنيو الرقمي</h2>
                   <p className="text-[11px] text-sky-200 font-bold">
-                    منفصل عن المنيو الورقي — جاهز للعرض والتحميل
+                    امسح الكود أو احفظ البطاقة لمشاركة المنيو بسهولة
                   </p>
                 </div>
               </div>
@@ -805,7 +805,7 @@ export const CustomerMenuView: React.FC<CustomerMenuViewProps> = ({
             </div>
 
             <div className="p-4 sm:p-5">
-              <DigitalMenuQrCard restaurant={restaurant} allowUrlCustomization={true} />
+              <DigitalMenuQrCard restaurant={restaurant} allowUrlCustomization={false} />
             </div>
           </div>
         </div>

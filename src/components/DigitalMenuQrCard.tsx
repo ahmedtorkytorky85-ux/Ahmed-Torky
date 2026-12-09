@@ -42,7 +42,7 @@ export const DigitalMenuQrCard: React.FC<DigitalMenuQrCardProps> = ({
     !origin.includes('localhost');
 
   const publicSharedUrl = isCustomHostedDomain
-    ? `${origin}/menu-salsabeel`
+    ? origin
     : 'https://ais-pre-vdurahzzova44qfuc6tfrn-743744296146.europe-west2.run.app/menu-salsabeel';
   const cleanBrandUrl = 'https://menu-salsabeel.vercel.app';
   const currentDeviceUrl = origin
@@ -422,27 +422,39 @@ export const DigitalMenuQrCard: React.FC<DigitalMenuQrCardProps> = ({
       </div>
 
       {/* Download Buttons */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+      {allowUrlCustomization ? (
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <button
+            type="button"
+            onClick={handleDownloadBrandedCard}
+            disabled={isDownloading !== null}
+            className="py-3 px-4 rounded-2xl bg-gradient-to-r from-[#025b96] to-[#0284c7] hover:from-[#0369a1] hover:to-[#0ea5e9] text-white font-black text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg cursor-pointer transition-transform active:scale-95 disabled:opacity-60"
+          >
+            <Download size={16} className="text-[#ffe600]" />
+            <span>{isDownloading === 'card' ? 'جارٍ تجهيز البطاقة...' : 'تحميل بطاقة الباركود (PNG)'}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleDownloadQrOnly}
+            disabled={isDownloading !== null}
+            className="py-3 px-4 rounded-2xl bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/40 font-black text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer transition-transform active:scale-95 disabled:opacity-60"
+          >
+            <QrCode size={16} />
+            <span>{isDownloading === 'qr' ? 'جارٍ التجهيز...' : 'تحميل رمز QR فقط'}</span>
+          </button>
+        </div>
+      ) : (
         <button
           type="button"
           onClick={handleDownloadBrandedCard}
           disabled={isDownloading !== null}
-          className="py-3 px-4 rounded-2xl bg-gradient-to-r from-[#025b96] to-[#0284c7] hover:from-[#0369a1] hover:to-[#0ea5e9] text-white font-black text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg cursor-pointer transition-transform active:scale-95 disabled:opacity-60"
+          className="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-[#025b96] to-[#0284c7] hover:from-[#0369a1] hover:to-[#0ea5e9] text-white font-black text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg cursor-pointer transition-transform active:scale-95 disabled:opacity-60"
         >
           <Download size={16} className="text-[#ffe600]" />
-          <span>{isDownloading === 'card' ? 'جارٍ تجهيز البطاقة...' : 'تحميل بطاقة الباركود (PNG)'}</span>
+          <span>{isDownloading === 'card' ? 'جارٍ حفظ البطاقة...' : 'حفظ بطاقة الباركود للمنيو الرقمي'}</span>
         </button>
-
-        <button
-          type="button"
-          onClick={handleDownloadQrOnly}
-          disabled={isDownloading !== null}
-          className="py-3 px-4 rounded-2xl bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/40 font-black text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer transition-transform active:scale-95 disabled:opacity-60"
-        >
-          <QrCode size={16} />
-          <span>{isDownloading === 'qr' ? 'جارٍ التجهيز...' : 'تحميل رمز QR فقط'}</span>
-        </button>
-      </div>
+      )}
     </div>
   );
 };
