@@ -540,35 +540,55 @@ export const CustomerMenuView: React.FC<CustomerMenuViewProps> = ({
                 </div>
               </div>
 
-              {/* Left: Bright Yellow Delivery & Vodafone Cash Card */}
-              <div className="bg-[#ffe600] border-2 border-white rounded-2xl px-4 py-2.5 text-slate-950 shadow-lg flex items-center gap-3">
-                <div className="text-right space-y-1">
-                  <div className="text-[11px] font-black text-[#7f1d1d]">
-                    أرقام الدليفري والطلبات السريعة:
+              {/* Left: Organized Delivery & Vodafone Cash Card */}
+              <div className="bg-[#08223d]/95 border-2 border-[#ffe600] rounded-2xl p-2.5 sm:p-3 text-white shadow-xl flex flex-col gap-2 min-w-[270px]">
+                {/* Row 1: Highlighted Vodafone Cash (01094450011) */}
+                <div className="bg-gradient-to-l from-[#991b1b] via-[#b91c1c] to-[#7f1d1d] border border-amber-300/80 rounded-xl px-3 py-1.5 flex items-center justify-between gap-2.5 shadow-sm">
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <span className="w-6 h-6 rounded-lg bg-white text-[#b91c1c] flex items-center justify-center shadow-xs">
+                      <Wallet size={13} />
+                    </span>
+                    <div className="text-right leading-tight">
+                      <div className="text-[11px] font-black text-white">فودافون كاش</div>
+                      <div className="text-[9.5px] font-bold text-amber-200">وواتساب الطلبات</div>
+                    </div>
                   </div>
-                  <div className="flex flex-wrap items-center gap-2 font-['Cairo'] tabular-nums font-black text-base sm:text-lg text-slate-950 leading-none" dir="ltr">
-                    <a href="tel:01159001520" className="hover:text-[#012f52] transition-colors">
-                      01159001520
-                    </a>
-                    <span className="text-[#7f1d1d]">-</span>
-                    <a href="tel:01094450011" className="hover:text-[#012f52] transition-colors">
+
+                  <div className="flex items-center gap-1.5" dir="ltr">
+                    <a
+                      href="tel:01094450011"
+                      className="font-['Cairo'] tabular-nums font-black text-base sm:text-lg text-[#ffe600] hover:text-white transition-colors"
+                    >
                       01094450011
                     </a>
                     <button
                       type="button"
                       onClick={handleCopyCash}
-                      className="bg-[#b91c1c] hover:bg-[#991b1b] text-white rounded-lg px-2.5 py-1 inline-flex items-center gap-1 text-[11px] font-['Cairo'] font-black cursor-pointer transition-colors shadow-xs"
+                      className="bg-white hover:bg-amber-100 text-[#991b1b] rounded-lg px-2 py-1 inline-flex items-center gap-1 text-[10px] font-['Cairo'] font-black cursor-pointer transition-colors shadow-xs"
                       dir="rtl"
                       title="اضغط لنسخ رقم فودافون كاش"
                     >
-                      <Wallet size={12} />
-                      <span>{copiedCash ? 'تم النسخ' : 'فودافون كاش'}</span>
-                      {copiedCash ? <Check size={11} /> : <Copy size={11} />}
+                      {copiedCash ? <Check size={11} className="text-emerald-700" /> : <Copy size={11} />}
+                      <span>{copiedCash ? 'تم النسخ' : 'نسخ'}</span>
                     </button>
                   </div>
                 </div>
-                <div className="w-9 h-9 rounded-full bg-[#7f1d1d] text-[#ffe600] flex items-center justify-center shrink-0">
-                  <Phone size={18} />
+
+                {/* Row 2: Direct Delivery Line (01159001520) */}
+                <div className="bg-[#ffe600] rounded-xl px-3 py-1.5 flex items-center justify-between gap-2.5 text-slate-950">
+                  <div className="flex items-center gap-1.5">
+                    <span className="w-6 h-6 rounded-lg bg-[#012b4a] text-[#ffe600] flex items-center justify-center shrink-0">
+                      <Phone size={13} />
+                    </span>
+                    <span className="text-[11px] font-black text-[#012b4a]">دليفري واتصال</span>
+                  </div>
+                  <a
+                    href="tel:01159001520"
+                    dir="ltr"
+                    className="font-['Cairo'] tabular-nums font-black text-base sm:text-lg text-slate-950 hover:text-[#025b96] transition-colors leading-none"
+                  >
+                    01159001520
+                  </a>
                 </div>
               </div>
             </div>
@@ -714,13 +734,20 @@ export const CustomerMenuView: React.FC<CustomerMenuViewProps> = ({
               <span className="text-white">{restaurant.address}</span>
             </div>
 
-            <div className="flex items-center gap-3 font-['Cairo'] tabular-nums text-[#ffe600]" dir="ltr">
-              <a href="tel:01159001520" className="hover:text-white">
-                01159001520
+            <div className="flex flex-wrap items-center justify-center gap-2.5 font-['Cairo'] tabular-nums" dir="ltr">
+              <a
+                href="tel:01094450011"
+                className="inline-flex items-center gap-1.5 bg-[#b91c1c] hover:bg-[#991b1b] text-white border border-amber-300/70 rounded-lg px-2.5 py-1 text-xs font-black transition-colors"
+                title="فودافون كاش واتصال"
+              >
+                <span className="text-[#ffe600]">01094450011</span>
+                <span dir="rtl" className="text-[10px] bg-white text-[#991b1b] px-1.5 py-0.5 rounded font-black">
+                  فودافون كاش
+                </span>
               </a>
-              <span>·</span>
-              <a href="tel:01094450011" className="hover:text-white">
-                01094450011
+              <span className="text-sky-300">·</span>
+              <a href="tel:01159001520" className="text-[#ffe600] hover:text-white font-black text-xs">
+                01159001520
               </a>
             </div>
           </footer>
@@ -773,7 +800,7 @@ export const CustomerMenuView: React.FC<CustomerMenuViewProps> = ({
           </div>
         </div>
       </div>
-      {/* 4. STANDALONE DIGITAL MENU QR CODE MODAL */}
+      {/* 4. STANDALONE MINIMAL DIGITAL MENU QR CODE MODAL */}
       {isQrModalOpen && (
         <div
           className="no-print fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm animate-in fade-in duration-200"
@@ -781,32 +808,19 @@ export const CustomerMenuView: React.FC<CustomerMenuViewProps> = ({
           onClick={() => setIsQrModalOpen(false)}
         >
           <div
-            className="bg-slate-900 border-2 border-sky-400 rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden max-h-[92vh] overflow-y-auto"
+            className="relative bg-slate-900 border-2 border-sky-400 rounded-3xl w-full max-w-xs sm:max-w-sm shadow-2xl p-5 pt-11"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="bg-gradient-to-r from-[#01223d] via-[#013b66] to-[#01223d] border-b-2 border-amber-400 px-5 py-4 flex items-center justify-between text-white">
-              <div className="flex items-center gap-2.5">
-                <QrCode size={22} className="text-[#ffe600]" />
-                <div>
-                  <h2 className="text-base sm:text-lg font-black">باركود المنيو الرقمي</h2>
-                  <p className="text-[11px] text-sky-200 font-bold">
-                    امسح الكود أو احفظ البطاقة لمشاركة المنيو بسهولة
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setIsQrModalOpen(false)}
-                aria-label="إغلاق نافذة الباركود"
-                className="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer"
-              >
-                <X size={18} />
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => setIsQrModalOpen(false)}
+              aria-label="إغلاق نافذة الباركود"
+              className="absolute top-3 left-3 p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer"
+            >
+              <X size={18} />
+            </button>
 
-            <div className="p-4 sm:p-5">
-              <DigitalMenuQrCard restaurant={restaurant} allowUrlCustomization={false} />
-            </div>
+            <DigitalMenuQrCard restaurant={restaurant} allowUrlCustomization={false} />
           </div>
         </div>
       )}

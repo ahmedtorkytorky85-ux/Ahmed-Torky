@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import QRCode from 'qrcode';
 import { RestaurantInfo } from '../types/menu';
 import { sanitizePhone, sanitizeSafeOrigin, sanitizeText } from '../utils/security';
-import { Download, QrCode, Check, Copy, Link2, Sparkles } from 'lucide-react';
+import { Download, QrCode, Check, Copy, Link2, Wallet } from 'lucide-react';
 
 interface DigitalMenuQrCardProps {
   restaurant: RestaurantInfo;
@@ -203,19 +203,15 @@ export const DigitalMenuQrCard: React.FC<DigitalMenuQrCardProps> = ({
       ctx.font = '800 32px Cairo, sans-serif';
       ctx.fillText(safeTagline, width / 2, pad + 178);
 
-      // Scan subtitle
+      // Scan title
       ctx.fillStyle = '#012b4a';
-      ctx.font = '900 38px Cairo, sans-serif';
-      ctx.fillText('امسح الباركود لفتح المنيو الرقمي', width / 2, pad + headerH + 86);
-
-      ctx.fillStyle = '#0369a1';
-      ctx.font = '700 24px Cairo, sans-serif';
-      ctx.fillText('تصفح أحدث الأسعار واحسب فاتورتك واطلب عبر الواتساب فوراً', width / 2, pad + headerH + 140);
+      ctx.font = '900 40px Cairo, sans-serif';
+      ctx.fillText('امسح الباركود لفتح المنيو الرقمي', width / 2, pad + headerH + 96);
 
       // Crisp QR frame
-      const qrSize = 520;
+      const qrSize = 550;
       const qrX = (width - qrSize) / 2;
-      const qrY = pad + headerH + 185;
+      const qrY = pad + headerH + 150;
 
       ctx.save();
       ctx.beginPath();
@@ -239,28 +235,26 @@ export const DigitalMenuQrCard: React.FC<DigitalMenuQrCardProps> = ({
       });
       ctx.drawImage(qrCanvas, qrX, qrY, qrSize, qrSize);
 
-      // Bottom phone footer band
-      const footerH = 155;
+      // Bottom phone & Vodafone Cash footer band
+      const footerH = 160;
       const footerY = pad + cardH - footerH;
       ctx.fillStyle = '#012b4a';
       ctx.fillRect(pad, footerY, cardW, footerH);
       ctx.fillStyle = '#fbbf24';
       ctx.fillRect(pad, footerY, cardW, 6);
 
-      const phones = restaurant.deliveryPhones
-        .map((p) => sanitizePhone(p))
-        .filter(Boolean)
-        .slice(0, 2)
-        .join('  •  ');
+      const cleanPhones = restaurant.deliveryPhones.map((p) => sanitizePhone(p)).filter(Boolean);
+      const cashNum = cleanPhones.find((p) => p.startsWith('010')) || '01094450011';
+      const otherNum = cleanPhones.find((p) => p !== cashNum) || '01159001520';
       const safeAddress = sanitizeText(restaurant.address, 80);
 
       ctx.fillStyle = '#ffe600';
-      ctx.font = '900 34px Cairo, sans-serif';
-      ctx.fillText(phones || '01094450011  •  01159001520', width / 2, footerY + 58);
+      ctx.font = '900 32px Cairo, sans-serif';
+      ctx.fillText(`فودافون كاش: ${cashNum}   •   دليفري: ${otherNum}`, width / 2, footerY + 58);
 
       ctx.fillStyle = '#e0f2fe';
       ctx.font = '700 24px Cairo, sans-serif';
-      ctx.fillText(safeAddress || 'إيتاي البارود - شارع الجمهورية', width / 2, footerY + 112);
+      ctx.fillText(safeAddress || 'إيتاي البارود - شارع الجمهورية', width / 2, footerY + 114);
 
       ctx.restore();
 
@@ -379,81 +373,99 @@ export const DigitalMenuQrCard: React.FC<DigitalMenuQrCardProps> = ({
         </div>
       )}
 
-      {/* Branded Digital Menu QR Preview Card */}
-      <div className="rounded-3xl overflow-hidden border-2 border-sky-400 shadow-2xl bg-white text-center">
-        <div className="bg-gradient-to-r from-[#01223d] via-[#013b66] to-[#01223d] border-b-4 border-amber-400 px-4 py-3 text-white">
-          <div className="flex items-center justify-center gap-2">
-            <span className="text-[#ffe600] text-base">★</span>
-            <h3 className="text-lg sm:text-xl font-black">{restaurant.name}</h3>
-            <span className="text-[#ffe600] text-base">★</span>
-          </div>
-          <p className="text-xs font-bold text-[#ffe600] mt-0.5">{restaurant.tagline}</p>
-        </div>
-
-        <div className="p-5 bg-gradient-to-b from-sky-50 to-white flex flex-col items-center gap-3">
-          <div className="flex items-center gap-1.5 text-[#012b4a] font-black text-sm">
-            <QrCode size={17} className="text-[#0284c7]" />
-            <span>امسح الباركود لفتح المنيو الرقمي</span>
-          </div>
-
-          <div className="p-3 rounded-2xl bg-white border-2 border-sky-400 shadow-md inline-flex items-center justify-center">
+      {/* Pure QR Only View for Customers */}
+      {!allowUrlCustomization ? (
+        <div className="flex flex-col items-center gap-4">
+          <div className="p-4 rounded-2xl bg-white border-2 border-sky-400 shadow-lg inline-flex items-center justify-center">
             {qrDataUrl ? (
               <img
                 src={qrDataUrl}
-                alt={`باركود المنيو الرقمي - ${restaurant.name}`}
-                className="w-48 h-48 sm:w-52 sm:h-52 object-contain"
+                alt="QR"
+                className="w-56 h-56 sm:w-60 sm:h-60 object-contain"
               />
             ) : (
-              <canvas ref={qrCanvasRef} className="w-48 h-48 sm:w-52 sm:h-52" />
+              <canvas ref={qrCanvasRef} className="w-56 h-56 sm:w-60 sm:h-60" />
             )}
           </div>
-
-          <p className="text-[11px] font-bold text-[#0369a1] flex items-center gap-1">
-            <Sparkles size={13} className="text-amber-500" />
-            <span>وجّه كاميرا الموبايل نحو الرمز لعرض الأسعار والطلب أونلاين</span>
-          </p>
-        </div>
-
-        <div className="bg-[#012b4a] border-t-2 border-amber-400 px-4 py-2 text-[11px] font-bold text-sky-100 flex items-center justify-center gap-3" dir="ltr">
-          <span className="text-[#ffe600] font-black">
-            {restaurant.deliveryPhones.map((p) => sanitizePhone(p)).filter(Boolean).slice(0, 2).join('  •  ') || '01094450011  •  01159001520'}
-          </span>
-        </div>
-      </div>
-
-      {/* Download Buttons */}
-      {allowUrlCustomization ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <button
-            type="button"
-            onClick={handleDownloadBrandedCard}
-            disabled={isDownloading !== null}
-            className="py-3 px-4 rounded-2xl bg-gradient-to-r from-[#025b96] to-[#0284c7] hover:from-[#0369a1] hover:to-[#0ea5e9] text-white font-black text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg cursor-pointer transition-transform active:scale-95 disabled:opacity-60"
-          >
-            <Download size={16} className="text-[#ffe600]" />
-            <span>{isDownloading === 'card' ? 'جارٍ تجهيز البطاقة...' : 'تحميل بطاقة الباركود (PNG)'}</span>
-          </button>
 
           <button
             type="button"
             onClick={handleDownloadQrOnly}
             disabled={isDownloading !== null}
-            className="py-3 px-4 rounded-2xl bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/40 font-black text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer transition-transform active:scale-95 disabled:opacity-60"
+            className="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-[#025b96] to-[#0284c7] hover:from-[#0369a1] hover:to-[#0ea5e9] text-white font-black text-sm flex items-center justify-center gap-2 shadow-lg cursor-pointer transition-transform active:scale-95 disabled:opacity-60"
           >
-            <QrCode size={16} />
-            <span>{isDownloading === 'qr' ? 'جارٍ التجهيز...' : 'تحميل رمز QR فقط'}</span>
+            <Download size={16} className="text-[#ffe600]" />
+            <span>{isDownloading === 'qr' ? 'جارٍ الحفظ...' : 'حفظ QR'}</span>
           </button>
         </div>
       ) : (
-        <button
-          type="button"
-          onClick={handleDownloadBrandedCard}
-          disabled={isDownloading !== null}
-          className="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-[#025b96] to-[#0284c7] hover:from-[#0369a1] hover:to-[#0ea5e9] text-white font-black text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg cursor-pointer transition-transform active:scale-95 disabled:opacity-60"
-        >
-          <Download size={16} className="text-[#ffe600]" />
-          <span>{isDownloading === 'card' ? 'جارٍ حفظ البطاقة...' : 'حفظ بطاقة الباركود للمنيو الرقمي'}</span>
-        </button>
+        <>
+          {/* Branded Digital Menu QR Preview Card (Admin Mode) */}
+          <div className="rounded-3xl overflow-hidden border-2 border-sky-400 shadow-2xl bg-white text-center">
+            <div className="bg-gradient-to-r from-[#01223d] via-[#013b66] to-[#01223d] border-b-4 border-amber-400 px-4 py-3 text-white">
+              <div className="flex items-center justify-center gap-2">
+                <span className="text-[#ffe600] text-base">★</span>
+                <h3 className="text-lg sm:text-xl font-black">{restaurant.name}</h3>
+                <span className="text-[#ffe600] text-base">★</span>
+              </div>
+              <p className="text-xs font-bold text-[#ffe600] mt-0.5">{restaurant.tagline}</p>
+            </div>
+
+            <div className="p-5 bg-gradient-to-b from-sky-50 to-white flex flex-col items-center gap-3">
+              <div className="flex items-center gap-1.5 text-[#012b4a] font-black text-sm">
+                <QrCode size={17} className="text-[#0284c7]" />
+                <span>امسح ال QR</span>
+              </div>
+
+              <div className="p-3 rounded-2xl bg-white border-2 border-sky-400 shadow-md inline-flex items-center justify-center">
+                {qrDataUrl ? (
+                  <img
+                    src={qrDataUrl}
+                    alt={`باركود المنيو الرقمي - ${restaurant.name}`}
+                    className="w-48 h-48 sm:w-52 sm:h-52 object-contain"
+                  />
+                ) : (
+                  <canvas ref={qrCanvasRef} className="w-48 h-48 sm:w-52 sm:h-52" />
+                )}
+              </div>
+            </div>
+
+            <div className="bg-[#012b4a] border-t-2 border-amber-400 px-3 py-2 text-[11px] font-bold text-sky-100 flex flex-wrap items-center justify-center gap-2.5" dir="ltr">
+              <span className="inline-flex items-center gap-1.5 bg-[#b91c1c] text-white border border-amber-300/70 rounded-lg px-2 py-0.5 font-black">
+                <span className="text-[#ffe600]">01094450011</span>
+                <span dir="rtl" className="bg-white text-[#991b1b] text-[10px] px-1.5 py-0.5 rounded font-black inline-flex items-center gap-0.5">
+                  <Wallet size={10} />
+                  <span>فودافون كاش</span>
+                </span>
+              </span>
+              <span className="text-sky-300">•</span>
+              <span className="text-[#ffe600] font-black">01159001520</span>
+            </div>
+          </div>
+
+          {/* Download Buttons */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button
+              type="button"
+              onClick={handleDownloadBrandedCard}
+              disabled={isDownloading !== null}
+              className="py-3 px-4 rounded-2xl bg-gradient-to-r from-[#025b96] to-[#0284c7] hover:from-[#0369a1] hover:to-[#0ea5e9] text-white font-black text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg cursor-pointer transition-transform active:scale-95 disabled:opacity-60"
+            >
+              <Download size={16} className="text-[#ffe600]" />
+              <span>{isDownloading === 'card' ? 'جارٍ تجهيز البطاقة...' : 'تحميل بطاقة الباركود (PNG)'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleDownloadQrOnly}
+              disabled={isDownloading !== null}
+              className="py-3 px-4 rounded-2xl bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/40 font-black text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer transition-transform active:scale-95 disabled:opacity-60"
+            >
+              <QrCode size={16} />
+              <span>{isDownloading === 'qr' ? 'جارٍ التجهيز...' : 'تحميل رمز QR فقط'}</span>
+            </button>
+          </div>
+        </>
       )}
     </div>
   );

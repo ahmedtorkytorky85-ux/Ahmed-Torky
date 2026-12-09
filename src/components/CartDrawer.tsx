@@ -313,38 +313,47 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 </div>
               </div>
 
-              {/* Direct Phone Ordering Section - As explicitly requested */}
+              {/* Direct Phone & Vodafone Cash Section */}
               <div className="space-y-1.5 pt-1">
                 <span className="block text-[11px] font-bold text-amber-400 text-center">
-                  📞 للطلب مباشرة عبر الاتصال الهاتفي:
+                  📞 للطلب هاتفياً أو التحويل عبر فودافون كاش:
                 </span>
                 <div className="grid grid-cols-2 gap-2">
-                  <a
-                    href="tel:01159001520"
-                    className="py-2.5 px-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-amber-400/60 text-amber-300 font-black text-xs flex items-center justify-center gap-1.5 shadow-sm transition-transform active:scale-95"
-                  >
-                    <Phone size={13} className="text-emerald-400" />
-                    <span dir="ltr">01159001520</span>
-                  </a>
-                  <div className="rounded-xl bg-slate-900 border border-red-400/60 p-1.5 flex flex-col items-center justify-center gap-1 shadow-sm">
+                  <div className="rounded-xl bg-gradient-to-b from-red-950/90 to-slate-900 border-2 border-red-500/80 p-2 flex flex-col items-center justify-between gap-1.5 shadow-md">
+                    <span className="w-full text-center bg-red-600 text-white rounded-md px-1.5 py-0.5 text-[10px] font-black flex items-center justify-center gap-1">
+                      <Wallet size={10} className="text-amber-200" />
+                      <span>فودافون كاش</span>
+                    </span>
                     <a
                       href="tel:01094450011"
-                      className="text-amber-300 hover:text-amber-200 font-black text-xs flex items-center justify-center gap-1.5"
+                      className="text-amber-300 hover:text-white font-black text-sm flex items-center justify-center gap-1 font-['Cairo'] tabular-nums"
                     >
-                      <Phone size={12} className="text-emerald-400" />
                       <span dir="ltr">01094450011</span>
                     </a>
                     <button
                       type="button"
                       onClick={handleCopyCash}
-                      className="w-full bg-red-700 hover:bg-red-600 text-white rounded-lg px-2 py-0.5 text-[10px] font-black flex items-center justify-center gap-1 cursor-pointer transition-colors"
+                      className="w-full bg-white hover:bg-amber-100 text-red-800 rounded-lg px-2 py-1 text-[10px] font-black flex items-center justify-center gap-1 cursor-pointer transition-colors"
                       title="اضغط لنسخ رقم فودافون كاش"
                     >
-                      <Wallet size={10} className="text-amber-300" />
-                      <span>{copiedCash ? 'تم نسخ الرقم' : 'فودافون كاش (نسخ)'}</span>
-                      {copiedCash ? <Check size={10} className="text-emerald-300" /> : <Copy size={10} />}
+                      <span>{copiedCash ? 'تم نسخ الكاش ✓' : 'نسخ رقم الكاش'}</span>
+                      {copiedCash ? <Check size={10} className="text-emerald-700" /> : <Copy size={10} />}
                     </button>
                   </div>
+
+                  <a
+                    href="tel:01159001520"
+                    className="rounded-xl bg-slate-900 hover:bg-slate-800 border border-amber-400/60 p-2 text-amber-300 font-black flex flex-col items-center justify-center gap-1.5 shadow-sm transition-transform active:scale-95"
+                  >
+                    <span className="text-[10px] text-slate-300 font-bold flex items-center gap-1">
+                      <Phone size={11} className="text-emerald-400" />
+                      <span>خط الدليفري</span>
+                    </span>
+                    <span dir="ltr" className="text-sm font-['Cairo'] tabular-nums text-white">
+                      01159001520
+                    </span>
+                    <span className="text-[10px] text-emerald-400 font-bold">اضغط للاتصال</span>
+                  </a>
                 </div>
               </div>
 
