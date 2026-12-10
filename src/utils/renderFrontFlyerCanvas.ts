@@ -52,19 +52,37 @@ const WORDMARK_RED_WHITE_SVG = `
 
 const loadImageSafe = (src: string): Promise<HTMLImageElement | null> =>
   new Promise((resolve) => {
-    const img = new Image();
-    if (!src.startsWith('data:') && !src.startsWith('blob:')) {
-      img.crossOrigin = 'anonymous';
-    }
-    img.onload = () => {
-      if (typeof img.decode === 'function') {
-        img.decode().then(() => resolve(img)).catch(() => resolve(img));
-      } else {
-        resolve(img);
+    const attemptLoad = (useCors: boolean) => {
+      const img = new Image();
+      if (useCors) {
+        img.crossOrigin = 'anonymous';
       }
+      img.onload = () => {
+        if (typeof img.decode === 'function') {
+          img.decode().then(() => resolve(img)).catch(() => resolve(img));
+        } else {
+          resolve(img);
+        }
+      };
+      img.onerror = () => {
+        if (useCors) {
+          attemptLoad(false);
+        } else {
+          resolve(null);
+        }
+      };
+      img.src = src;
     };
-    img.onerror = () => resolve(null);
-    img.src = src;
+
+    let isCrossOrigin = false;
+    if (!src.startsWith('data:') && !src.startsWith('blob:') && typeof window !== 'undefined') {
+      try {
+        isCrossOrigin = new URL(src, window.location.href).origin !== window.location.origin;
+      } catch {
+        isCrossOrigin = false;
+      }
+    }
+    attemptLoad(isCrossOrigin);
   });
 
 const traceRoundedRect = (

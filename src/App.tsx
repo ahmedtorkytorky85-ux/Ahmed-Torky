@@ -28,7 +28,7 @@ import {
 } from './utils/security';
 import { Plus, Sparkles } from 'lucide-react';
 
-const STORAGE_KEY_ITEMS = 'salsabeel_menu_items_v29_savory_pies_updated';
+const STORAGE_KEY_ITEMS = 'salsabeel_menu_items_v30_kiri_large_240';
 const STORAGE_KEY_CATEGORIES = 'salsabeel_menu_categories_v23_basterma_cono_cheddar';
 const STORAGE_KEY_RESTAURANT = 'salsabeel_restaurant_info_v20_exact_user_menu';
 const STORAGE_KEY_CART = 'salsabeel_cart_v20';
@@ -473,8 +473,12 @@ export default function App() {
   };
 
   const handlePrint = () => {
+    if (viewMode === 'board') {
+      window.dispatchEvent(new CustomEvent('salsabeel:board-pdf'));
+      return;
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
-    showToast('تم فتح المنيو الورقي! يمكنك حفظه كـ PDF أو طباعته 🖨️');
+    showToast('تم فتح المنيو! يمكنك حفظه كـ PDF أو طباعته 🖨️');
     setTimeout(() => {
       try {
         window.print();

@@ -65,6 +65,22 @@
     display: none !important;
   }
   
+  .print-snapshot-page {
+    width: 100% !important;
+    page-break-after: always !important;
+    break-after: page !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  .print-snapshot-page:last-child {
+    page-break-after: auto !important;
+    break-after: auto !important;
+  }
+
   /* Remove any CSS transform scaling during browser print to prevent raster blur */
   .print-flyer-outer,
   .print-flyer-scaler,
@@ -74,6 +90,7 @@
     width: 100% !important;
     max-width: 100% !important;
     min-width: 0 !important;
+    height: auto !important;
     min-height: 0 !important;
     box-shadow: none !important;
     border-radius: 8px !important;

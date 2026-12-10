@@ -5,8 +5,8 @@ import html2canvas from 'html2canvas';
 import { jsPDF } from 'jspdf';
 import { SalsabeelWordmark } from './SalsabeelWordmark';
 import { renderFrontFlyerToCanvas } from '../utils/renderFrontFlyerCanvas';
+import { renderBackFlyerToCanvas } from '../utils/renderBackFlyerCanvas';
 import { stretchArabicWithKashida } from '../utils/arabicKashida';
-import { isAllowedPrintStylesheetHref } from '../utils/security';
 import { 
   Phone, 
   MapPin, 
@@ -81,10 +81,12 @@ export const PrintMenuView: React.FC<PrintMenuViewProps> = ({
   const [isExporting, setIsExporting] = useState(false);
   const [exportType, setExportType] = useState<'pdf' | 'png-front' | 'png-back' | 'preview' | null>(null);
   const [exportStatus, setExportStatus] = useState<string>('');
+  const [printSnapshots, setPrintSnapshots] = useState<string[]>([]);
 
   const frontRef = useRef<HTMLDivElement>(null);
   const backRef = useRef<HTMLDivElement>(null);
   const previewContainerRef = useRef<HTMLDivElement>(null);
+  const downloadPdfHandlerRef = useRef<() => void>(() => {});
   const [fitScaleRatio, setFitScaleRatio] = useState<number>(0.85);
   const [, setFontsReady] = useState(false);
 
@@ -92,6 +94,14 @@ export const PrintMenuView: React.FC<PrintMenuViewProps> = ({
     if (typeof document !== 'undefined' && document.fonts) {
       document.fonts.ready.then(() => setFontsReady(true)).catch(() => {});
     }
+  }, []);
+
+  useEffect(() => {
+    const onBoardPdf = () => {
+      downloadPdfHandlerRef.current();
+    };
+    window.addEventListener('salsabeel:board-pdf', onBoardPdf);
+    return () => window.removeEventListener('salsabeel:board-pdf', onBoardPdf);
   }, []);
 
   const isSquare = flyerShape === 'square';
@@ -435,6 +445,28 @@ export const PrintMenuView: React.FC<PrintMenuViewProps> = ({
           pasta: FOOD_IMAGES.pasta,
           syrian: FOOD_IMAGES.syrian,
           pizzaPullBg: FOOD_IMAGES.pizzaPullBg
+        }
+      });
+    }
+
+    if (node === backRef.current) {
+      const actualBackH =
+        node.scrollHeight > masterHeight + 12 ? node.scrollHeight : masterHeight;
+      return await renderBackFlyerToCanvas({
+        categories,
+        items,
+        restaurant,
+        paperTheme,
+        zoomLevel,
+        isSquare,
+        masterWidth,
+        masterHeight: actualBackH,
+        foodImages: {
+          pizzaPullBg: FOOD_IMAGES.pizzaPullBg,
+          pasta: FOOD_IMAGES.pasta,
+          brandLogoCoin: FOOD_IMAGES.brandLogoCoin,
+          brandBanner: FOOD_IMAGES.brandBanner,
+          juicesBanner: FOOD_IMAGES.juicesBanner
         }
       });
     }
@@ -864,138 +896,54 @@ export const PrintMenuView: React.FC<PrintMenuViewProps> = ({
     }
   };
 
-  // Standalone 2-Page Vector Print (Front Page 1 + Back Page 2) using safe DOM cloning
-  const handleStandalonePrint = () => {
+  downloadPdfHandlerRef.current = handleDownloadPdf;
+
+  // Standalone 2-Page High-DPI Print (Front Page 1 + Back Page 2) without window.open or CSS squashing
+  const handleStandalonePrint = async () => {
     const frontNode = frontRef.current;
     const backNode = backRef.current;
-    if (!frontNode && !backNode) return;
+    if ((!frontNode && !backNode) || isExporting) return;
 
-    const sanitizeClonedNode = (root: HTMLElement) => {
-      root
-        .querySelectorAll('script, iframe, object, embed, base, meta, link, form, input, textarea, select')
-        .forEach((el) => el.remove());
-      root.querySelectorAll('*').forEach((el) => {
-        Array.from(el.attributes).forEach((attr) => {
-          const name = attr.name.toLowerCase();
-          const val = attr.value.trim().toLowerCase();
-          if (name.startsWith('on') || name === 'srcdoc') {
-            el.removeAttribute(attr.name);
-            return;
-          }
-          if (
-            (name === 'href' || name === 'xlink:href' || name === 'src' || name === 'action' || name === 'formaction') &&
-            (val.startsWith('javascript:') || val.startsWith('vbscript:') || val.startsWith('data:text/html'))
-          ) {
-            el.removeAttribute(attr.name);
-          }
-        });
-      });
-    };
+    setIsExporting(true);
+    setExportType('pdf');
+    setExportStatus('جارٍ تجهيز الصفحات للطباعة بنفس جودة العرض...');
 
     try {
-      const printWindow = window.open('', '_blank', 'width=1400,height=1100');
-      if (!printWindow) {
-        window.print();
-        return;
+      const snaps: string[] = [];
+      if (frontNode) {
+        snaps.push(await captureNodeDataUrl(frontNode));
       }
-      printWindow.opener = null;
+      if (backNode) {
+        snaps.push(await captureNodeDataUrl(backNode));
+      }
+      if (snaps.length === 0) return;
 
-      const doc = printWindow.document;
-      doc.open();
-      doc.close();
-      doc.documentElement.lang = 'ar';
-      doc.documentElement.dir = 'rtl';
-
-      const head = doc.head;
-      const metaCharset = doc.createElement('meta');
-      metaCharset.setAttribute('charset', 'UTF-8');
-      head.appendChild(metaCharset);
-
-      const metaCsp = doc.createElement('meta');
-      metaCsp.setAttribute('http-equiv', 'Content-Security-Policy');
-      metaCsp.setAttribute(
-        'content',
-        "default-src 'self'; script-src 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; object-src 'none';"
+      setPrintSnapshots(snaps);
+      await new Promise<void>((res) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => res()))
       );
-      head.appendChild(metaCsp);
 
-      const titleEl = doc.createElement('title');
-      titleEl.textContent = 'طباعة منيو بيتزا سلسبيل - وش وظهر';
-      head.appendChild(titleEl);
-
-      // Copy existing app stylesheets and compiled Tailwind styles strictly from allowlisted origins
-      const currentOrigin = window.location.origin;
-      document.querySelectorAll('link[rel="stylesheet"], style').forEach((styleNode) => {
-        if (styleNode.tagName.toLowerCase() === 'link') {
-          const href = styleNode.getAttribute('href') || '';
-          if (!isAllowedPrintStylesheetHref(href, currentOrigin)) return;
-        }
-        head.appendChild(doc.importNode(styleNode, true));
-      });
-
-      const printStyle = doc.createElement('style');
-      printStyle.textContent = `
-        * { box-sizing: border-box; }
-        body {
-          margin: 0;
-          padding: 4mm;
-          background: #fff;
-          font-family: 'Cairo', sans-serif;
-          -webkit-print-color-adjust: exact !important;
-          print-color-adjust: exact !important;
-        }
-        @page {
-          size: ${isSquare ? '210mm 210mm' : '297mm 210mm'};
-          margin: 3mm;
-        }
-        .print-page {
-          page-break-after: always;
-          break-after: page;
-          margin-bottom: 12mm;
-        }
-        .print-page:last-child {
-          page-break-after: auto;
-          break-after: auto;
-          margin-bottom: 0;
-        }
-        .printable-flyer-page {
-          width: 100% !important;
-          max-width: 100% !important;
-          margin: 0 auto !important;
-          box-shadow: none !important;
-          transform: none !important;
-        }
-      `;
-      head.appendChild(printStyle);
-
-      const body = doc.body;
-      [frontNode, backNode].forEach((node) => {
-        if (!node) return;
-        const pageDiv = doc.createElement('div');
-        pageDiv.className = 'print-page';
-        const cloned = doc.importNode(node, true) as HTMLElement;
-        cloned.style.transform = 'none';
-        cloned.style.margin = '0 auto';
-        sanitizeClonedNode(cloned);
-        pageDiv.appendChild(cloned);
-        body.appendChild(pageDiv);
-      });
-
-      const triggerPrint = () => {
-        setTimeout(() => {
-          printWindow.focus();
-          printWindow.print();
-        }, 450);
+      const cleanup = () => {
+        setPrintSnapshots([]);
+        window.removeEventListener('afterprint', cleanup);
       };
-
-      if (doc.fonts?.ready) {
-        doc.fonts.ready.then(triggerPrint).catch(triggerPrint);
-      } else {
-        triggerPrint();
-      }
-    } catch (e) {
-      console.warn('Popup print fallback:', e);
-      window.print();
+      window.addEventListener('afterprint', cleanup);
+      setTimeout(() => {
+        try {
+          window.print();
+        } catch (err) {
+          console.warn('Print error:', err);
+        }
+        setExportStatus('');
+      }, 250);
+    } catch (err: unknown) {
+      const msg = formatExportError(err);
+      console.error('Standalone print preparation failed:', err);
+      setExportStatus(`تعذر تجهيز الطباعة (${msg}). جرب زر "تحميل PDF وش وظهر".`);
+      setTimeout(() => setExportStatus(''), 5000);
+    } finally {
+      setIsExporting(false);
+      setExportType(null);
     }
   };
 
@@ -1858,7 +1806,8 @@ export const PrintMenuView: React.FC<PrintMenuViewProps> = ({
 
             <button
               onClick={handleStandalonePrint}
-              className="bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 text-slate-950 font-black text-xs px-4 py-2.5 rounded-xl shadow-lg shadow-amber-500/25 flex items-center gap-1.5 cursor-pointer transition-transform active:scale-95"
+              disabled={isExporting}
+              className="bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 text-slate-950 font-black text-xs px-4 py-2.5 rounded-xl shadow-lg shadow-amber-500/25 flex items-center gap-1.5 cursor-pointer transition-transform active:scale-95 disabled:opacity-50"
             >
               <Printer size={15} />
               <span>طباعة فورية وش وظهر 🖨️</span>
@@ -1931,11 +1880,22 @@ export const PrintMenuView: React.FC<PrintMenuViewProps> = ({
         </div>
       )}
 
+      {/* High-DPI Print Snapshots Overlay (Active Only During Printing) */}
+      {printSnapshots.length > 0 && (
+        <div className="hidden print:block print-snapshots-root">
+          {printSnapshots.map((src, idx) => (
+            <div key={idx} className="print-snapshot-page">
+              <img src={src} alt={`صفحة ${idx + 1}`} className="w-full h-auto max-h-[96vh] object-contain mx-auto block" />
+            </div>
+          ))}
+        </div>
+      )}
+
       {/* ===================================================================== */}
       {/* SIDE 1: الوش (FRONT SIDE — الوجه الأول: المنيو الرئيسي 4 أعمدة)        */}
       {/* ===================================================================== */}
       {(sideView === 'both' || sideView === 'front') && (
-        <div className="mb-10">
+        <div className={printSnapshots.length > 0 ? 'mb-10 print:hidden' : 'mb-10'}>
           {/* Front Side Bar */}
           <div className="no-print mb-3 flex flex-wrap items-center justify-between gap-2 bg-slate-900/90 border border-sky-500/40 rounded-2xl px-4 py-2.5">
             <div className="flex items-center gap-2">
@@ -2092,7 +2052,7 @@ export const PrintMenuView: React.FC<PrintMenuViewProps> = ({
       {/* SIDE 2: الظهر (BACK SIDE — الاسم الكبير + التليفون + الواتساب + الموقع + الحواوشي والكالزوني) */}
       {/* ===================================================================== */}
       {(sideView === 'both' || sideView === 'back') && (
-        <div className="mb-8">
+        <div className={printSnapshots.length > 0 ? 'mb-8 print:hidden' : 'mb-8'}>
           {/* Back Side Bar */}
           <div className="no-print mb-3 flex flex-wrap items-center justify-between gap-2 bg-slate-900/90 border border-amber-500/50 rounded-2xl px-4 py-2.5">
             <div className="flex items-center gap-2">
